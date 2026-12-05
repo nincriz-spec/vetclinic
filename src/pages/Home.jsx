@@ -1,38 +1,73 @@
 import { Link } from 'react-router-dom';
 import { CallToAction, HoursTable, MapEmbed, ServiceList, Steps, usePageTitle, VetCards } from '../components/blocks.jsx';
-import HeroArt from '../components/HeroArt.jsx';
+import BookingBar from '../components/BookingBar.jsx';
+import HeroScene from '../components/HeroScene.jsx';
 import Icon from '../components/Icon.jsx';
-import { PortalLink } from '../components/Layout.jsx';
 import { clinic } from '../content/clinic.js';
-import { rangeLabel } from '../utils/hours.js';
+import { openStatus, rangeLabel } from '../utils/hours.js';
 
 export default function Home() {
   usePageTitle();
+  const status = openStatus();
   return (
     <>
       <section className="hero">
         <div className="container hero-grid">
-          <div className="hero-text">
-            <h1>{clinic.tagline}</h1>
+          <div className="hero-arch">
+            <div className="arch">
+              {clinic.heroImage
+                ? <img src={clinic.heroImage} alt={clinic.heroImageAlt} />
+                : <HeroScene />}
+            </div>
+            <span className={`sticker${status.open ? ' is-open' : ''}`}>
+              <Icon name="paw" size={18} />
+              <span>{status.label}</span>
+            </span>
+          </div>
+
+          <div className="hero-copy">
+            <span className="pill-eyebrow"><Icon name="paw" size={14} />{clinic.eyebrow}</span>
+            <h1>{clinic.headline[0]} <span className="swash">{clinic.headline[1]}</span></h1>
             <p className="lead">{clinic.intro}</p>
             <div className="row-actions">
-              <Link className="btn btn-primary btn-lg" to="/appointment">Request an appointment</Link>
-              <PortalLink className="btn btn-outline btn-lg" />
+              <Link className="btn btn-primary btn-pill btn-lg" to="/appointment">
+                Book appointment <span className="btn-badge" aria-hidden="true"><Icon name="chevron" size={16} /></span>
+              </Link>
+              <a className="btn btn-outline btn-pill btn-lg" href={`tel:${clinic.phoneHref}`}><Icon name="phone" size={18} />{clinic.phone}</a>
             </div>
-            <ul className="hero-facts">
-              <li><Icon name="clock" size={18} />{clinic.hours[0].label}, {rangeLabel(clinic.hours[0])}</li>
-              <li><Icon name="phone" size={18} /><a href={`tel:${clinic.phoneHref}`}>{clinic.phone}</a></li>
-              <li><Icon name="pin" size={18} />{clinic.address.line2}</li>
-            </ul>
+            <BookingBar />
           </div>
-          <HeroArt />
+        </div>
+
+        <div className="container">
+          <ul className="tag-row" aria-label="Quick links">
+            {clinic.quickActions.map((q) => {
+              const inner = (
+                <>
+                  <span className="tag-hole" aria-hidden="true" />
+                  <Icon name={q.icon} size={18} />
+                  <span>{q.label}</span>
+                </>
+              );
+              return (
+                <li key={q.label}>
+                  {q.href === 'tel'
+                    ? <a className="tag" href={`tel:${clinic.phoneHref}`}>{inner}</a>
+                    : <Link className="tag" to={q.to}>{inner}</Link>}
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
 
-      <section className="band">
-        <div className="container highlights">
-          {clinic.highlights.map((h) => (
-            <div key={h.title} className="highlight"><h2>{h.title}</h2><p>{h.text}</p></div>
+      <section className="features" aria-label="Why choose us">
+        <div className="container features-grid">
+          {clinic.features.map((f) => (
+            <div key={f.title} className="feature">
+              <span className="feature-icon"><Icon name={f.icon} size={20} /></span>
+              <div><h2>{f.title}</h2><p>{f.text}</p></div>
+            </div>
           ))}
         </div>
       </section>

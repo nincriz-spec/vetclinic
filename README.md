@@ -29,10 +29,13 @@ npm run dev
 1. Copy this repository and name it after the clinic, for example `santos-vet-website`.
 2. Edit **`src/content/clinic.js`**. Every word on the site is in this file: name, tagline, address, phone, hours, services and prices, vets, story, facilities and the privacy contact.
 3. Set `demo: false` in the same file. That removes the demo ribbon.
-4. Replace **`public/logo.svg`** with the clinic's logo. To change the brand colour, edit `--teal` at the top of `src/styles/site.css`.
+4. Replace **`public/logo.svg`** (the browser-tab icon) with the clinic's logo. The header emblem is in `src/components/Layout.jsx`. The colours are the ginger tabby palette (rust, marmalade, oat cream). To change them, edit `--forest` (buttons), `--deep` (dark bands), `--gold` and `--gold-ink` (accents) at the top of `src/styles/site.css`.
 5. Vet photos: put them in `public/vets/` and add `photo: '/vets/camille.jpg'` to each vet.
-6. Update the `<title>` and description in **`index.html`**, which are used by Google and social media.
-7. Have the clinic review the privacy policy page before launch.
+6. **Hero photo** (recommended, for the full premium look): use a wide, bright photo of the clinic's own team with a pet, ideally 2400 × 1400 px, with the subject on the right half. Save it as `public/hero.jpg` and set `heroImage: '/hero.jpg'` and `heroImageAlt` in `clinic.js`. Without a photo, the site shows the illustrated lounge scene. Use photos the clinic owns, or stock photos whose licence allows commercial use.
+7. **WhatsApp button:** set `whatsapp` to the clinic's number in international format, digits only (for example `639171234567`), or `''` to hide the button.
+8. The four **quick-action cards** on the hero (`quickActions`) and the **feature strip** (`features`) are also in `clinic.js`.
+9. Update the `<title>` and description in **`index.html`**, which are used by Google and social media.
+10. Have the clinic review the privacy policy page before launch.
 
 ## Forms
 

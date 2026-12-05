@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { clinic, site } from '../content/clinic.js';
 import { formatTime, hoursFor } from '../utils/hours.js';
 import Icon from './Icon.jsx';
@@ -38,7 +38,19 @@ export default function AppointmentForm() {
   const tomorrow = useMemo(() => { const d = new Date(); d.setDate(d.getDate() + 1); return localIso(d); }, []);
   const lastDay = useMemo(() => { const d = new Date(); d.setDate(d.getDate() + 60); return localIso(d); }, []);
   const reasons = clinic.services.filter((s) => s.bookable).map((s) => s.name);
-  const [form, setForm] = useState({ ...empty, reason: reasons[0] ?? '' });
+  // Choices made in the home page's booking bar arrive in the address: ?species=Cat&reason=Grooming&date=…
+  const [params] = useSearchParams();
+  const [form, setForm] = useState(() => {
+    const species = params.get('species');
+    const reason = params.get('reason');
+    const date = params.get('date');
+    return {
+      ...empty,
+      species: SPECIES.includes(species) ? species : empty.species,
+      reason: reasons.includes(reason) ? reason : reasons[0] ?? '',
+      date: date && /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= tomorrow ? date : '',
+    };
+  });
   const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(null);
 

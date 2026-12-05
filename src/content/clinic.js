@@ -22,6 +22,13 @@ export const clinic = {
   name: 'Bayside Animal Clinic',
   shortName: 'Bayside',
   tagline: 'Veterinary care for dogs, cats and small pets in Quezon City',
+  eyebrow: 'Veterinary clinic · Quezon City',
+  // The home headline: first line in ink, second line in gold.
+  headline: ['Calm, expert care', 'for every pet.'],
+  // Put the clinic's own photo in /public and name it here, e.g. '/hero.jpg'.
+  // Leave empty to show the illustrated scene.
+  heroImage: '',
+  heroImageAlt: 'A veterinarian and a pet owner with their dog and cat at the clinic',
   intro:
     'Consultations, vaccinations, surgery, dentistry, laboratory tests and grooming, by a team of three veterinarians. Request a visit online and follow your pet’s visits, vaccines and receipts in your own portal.',
   vetflowSlug: 'bayside-animal-clinic',
@@ -35,6 +42,7 @@ export const clinic = {
   phoneHref: '+639175550142',
   email: 'hello@bayside-vet.example',
   messenger: '', // e.g. 'https://m.me/baysidevet'
+  whatsapp: '639175550142', // international format, digits only; '' hides the chat button
   facebook: '', // e.g. 'https://facebook.com/baysidevet'
 
   // 0 = Sunday … 6 = Saturday. Times in 24-hour HH:MM, Philippine time.
@@ -44,6 +52,22 @@ export const clinic = {
     { days: [0], label: 'Sunday and holidays', open: null, close: null },
   ],
   emergencyNote: 'For emergencies outside these hours, call or text the clinic number for the on-call vet.',
+
+  // Shortcut cards floating on the hero.
+  quickActions: [
+    { label: 'Urgent care: call us', icon: 'phone', href: 'tel' },
+    { label: 'Book a vaccination', icon: 'syringe', to: '/appointment?reason=Vaccination' },
+    { label: 'Grooming', icon: 'scissors', to: '/appointment?reason=Grooming' },
+    { label: 'Laboratory tests', icon: 'flask', to: '/services' },
+  ],
+
+  // The strip of four reasons under the hero.
+  features: [
+    { title: 'Experienced vets', text: 'Three veterinarians, each with a focus', icon: 'stethoscope' },
+    { title: 'In-house laboratory', text: 'Same-day blood test results', icon: 'flask' },
+    { title: 'Gentle grooming', text: 'Calm handling, careful finish', icon: 'scissors' },
+    { title: 'Records online', text: 'Visits, vaccines and receipts', icon: 'shield' },
+  ],
 
   highlights: [
     { title: 'Three veterinarians', text: 'General practice, surgery and dentistry, and care for cats and small pets.' },

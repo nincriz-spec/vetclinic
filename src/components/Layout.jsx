@@ -7,15 +7,26 @@ import Icon from './Icon.jsx';
 const NAV = [
   { to: '/services', label: 'Services' },
   { to: '/veterinarians', label: 'Veterinarians' },
-  { to: '/about', label: 'About us' },
+  { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
 ];
 
-export function Logo() {
+/** Monogram emblem + clinic name, set in the display serif. */
+export function Logo({ light = false }) {
+  const rest = clinic.name.replace(clinic.shortName, '').trim();
   return (
-    <Link to="/" className="brand" aria-label={`${clinic.name}, home`}>
-      <img src="/logo.svg" width="36" height="36" alt="" />
-      <span>{clinic.name}</span>
+    <Link to="/" className={`brand${light ? ' brand-light' : ''}`} aria-label={`${clinic.name}, home`}>
+      <svg className="brand-mark" width="42" height="42" viewBox="0 0 42 42" aria-hidden="true">
+        <circle cx="21" cy="21" r="19.5" fill="none" stroke="currentColor" strokeWidth="1.1" />
+        <ellipse cx="14.5" cy="15.5" rx="2.6" ry="3.4" fill="none" stroke="currentColor" strokeWidth="1.2" />
+        <ellipse cx="21" cy="12.5" rx="2.6" ry="3.4" fill="none" stroke="currentColor" strokeWidth="1.2" />
+        <ellipse cx="27.5" cy="15.5" rx="2.6" ry="3.4" fill="none" stroke="currentColor" strokeWidth="1.2" />
+        <path d="M21 19.5c-4.2 0-7.6 4.6-7.6 8 0 2.4 1.9 3.6 4 3.2 1.4-.3 2.4-.9 3.6-.9s2.2.6 3.6.9c2.1.4 4-.8 4-3.2 0-3.4-3.4-8-7.6-8z" fill="none" stroke="currentColor" strokeWidth="1.2" />
+      </svg>
+      <span className="brand-text">
+        <span className="brand-name">{clinic.shortName}</span>
+        {rest && <span className="brand-sub">{rest}</span>}
+      </span>
     </Link>
   );
 }
@@ -23,6 +34,17 @@ export function Logo() {
 export function PortalLink({ className = 'btn btn-outline', children = 'Pet owner login' }) {
   if (!site.portalUrl) return null;
   return <a className={className} href={site.portalUrl}>{children}</a>;
+}
+
+export function WhatsAppButton() {
+  if (!clinic.whatsapp) return null;
+  const text = encodeURIComponent(`Hello ${clinic.name}, I'd like to ask about `);
+  return (
+    <a className="chat-fab" href={`https://wa.me/${clinic.whatsapp}?text=${text}`} target="_blank" rel="noreferrer">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.6-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z" /></svg>
+      <span>Chat on WhatsApp</span>
+    </a>
+  );
 }
 
 export default function Layout() {
@@ -41,29 +63,26 @@ export default function Layout() {
   return (
     <>
       <a href="#main" className="skip-link">Skip to content</a>
-      {site.demo && (
-        <div className="demo-ribbon">Demo website by VETFLOW · sample clinic, services and prices</div>
-      )}
-      <div className="topbar">
-        <div className="container topbar-inner">
-          <span><span className={`dot ${status.open ? 'dot-open' : ''}`} aria-hidden="true" />{status.label}</span>
-          <a href={`tel:${clinic.phoneHref}`}>Call or text {clinic.phone}</a>
-        </div>
-      </div>
+      {site.demo && <div className="demo-ribbon">Demo website by VETFLOW · sample clinic, services and prices</div>}
 
       <header className="header">
         <div className="container header-inner">
           <Logo />
           <button type="button" className="menu-btn" aria-expanded={menuOpen} aria-controls="main-nav"
             onClick={() => setMenuOpen((o) => !o)}>
-            <Icon name={menuOpen ? 'close' : 'menu'} size={24} />
+            <Icon name={menuOpen ? 'close' : 'menu'} size={22} />
             <span className="sr-only">Menu</span>
           </button>
           <nav id="main-nav" aria-label="Main" className={`nav${menuOpen ? ' open' : ''}`}>
-            {NAV.map((n) => <NavLink key={n.to} to={n.to}>{n.label}</NavLink>)}
+            <div className="nav-links">
+              {NAV.map((n) => <NavLink key={n.to} to={n.to}>{n.label}</NavLink>)}
+            </div>
             <div className="nav-actions">
-              <PortalLink />
-              <Link className="btn btn-primary" to="/appointment">Request appointment</Link>
+                            <PortalLink className="btn btn-ghost" />
+              <Link className="btn btn-primary btn-pill" to="/appointment">
+                Book appointment
+                <span className="btn-badge" aria-hidden="true"><Icon name="calendar" size={16} /></span>
+              </Link>
             </div>
           </nav>
         </div>
@@ -73,8 +92,8 @@ export default function Layout() {
 
       <footer className="footer">
         <div className="container footer-grid">
-          <div>
-            <div className="footer-name">{clinic.name}</div>
+          <div className="footer-brand">
+            <Logo light />
             <p>{clinic.address.line1}<br />{clinic.address.line2}</p>
           </div>
           <div>
@@ -82,7 +101,7 @@ export default function Layout() {
             <p><a href={`tel:${clinic.phoneHref}`}>{clinic.phone}</a><br /><a href={`mailto:${clinic.email}`}>{clinic.email}</a></p>
           </div>
           <div>
-            <div className="footer-head">Visit</div>
+            <div className="footer-head">Hours</div>
             <p>
               {clinic.hours.map((h) => (
                 <span key={h.label} className="footer-hours">{h.label}: {rangeLabel(h)}</span>
@@ -90,8 +109,9 @@ export default function Layout() {
             </p>
           </div>
           <nav aria-label="Footer" className="footer-links">
+            <div className="footer-head">Explore</div>
             <Link to="/services">Services</Link>
-            <Link to="/appointment">Appointments</Link>
+            <Link to="/appointment">Book an appointment</Link>
             <Link to="/privacy">Privacy policy</Link>
             {clinic.facebook && <a href={clinic.facebook}>Facebook</a>}
           </nav>
@@ -101,6 +121,8 @@ export default function Layout() {
           <span>Bookings and records powered by VETFLOW</span>
         </div>
       </footer>
+
+      <WhatsAppButton />
     </>
   );
 }

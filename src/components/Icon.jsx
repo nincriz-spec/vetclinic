@@ -18,6 +18,11 @@ const paths = {
   pill: <><rect x="3" y="8" width="18" height="8" rx="4" /><path d="M12 8v8" /></>,
   shield: <path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" />,
   user: <><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" /></>,
+  calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></>,
+  chevron: <path d="M9 6l6 6-6 6" />,
+  paw: <><ellipse cx="8" cy="9" rx="1.8" ry="2.4" /><ellipse cx="12" cy="7" rx="1.8" ry="2.4" /><ellipse cx="16" cy="9" rx="1.8" ry="2.4" /><path d="M12 12c-2.8 0-5 3-5 5.2 0 1.6 1.3 2.4 2.7 2.1.9-.2 1.5-.6 2.3-.6s1.4.4 2.3.6c1.4.3 2.7-.5 2.7-2.1 0-2.2-2.2-5.2-5-5.2z" /></>,
+  sparkle: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" />,
+  search: <><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></>,
 };
 
 export default function Icon({ name, size = 20, className }) {
