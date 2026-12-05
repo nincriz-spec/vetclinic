@@ -1,0 +1,97 @@
+// =====================================================================
+// ALL of this clinic's website content lives in this one file.
+// To make a website for a new client: copy the project, then edit
+// the values below (and replace the logo in /public).
+// =====================================================================
+
+export const site = {
+  // true = shows the "demo website" ribbon and forms send nothing.
+  demo: true,
+
+  // Where "Pet owner login" goes: the VETFLOW pet owner portal.
+  // Set VITE_PORTAL_URL in .env.local / Vercel; this is the fallback.
+  portalUrl: import.meta.env.VITE_PORTAL_URL || '',
+
+  // How the forms deliver messages:
+  //   'display' – show a thank-you only (demo)
+  //   'vetflow' – send to the clinic's VETFLOW workspace (coming with the booking inbox)
+  formMode: 'display',
+};
+
+export const clinic = {
+  name: 'Bayside Animal Clinic',
+  shortName: 'Bayside',
+  tagline: 'Veterinary care for dogs, cats and small pets in Quezon City',
+  intro:
+    'Consultations, vaccinations, surgery, dentistry, laboratory tests and grooming, by a team of three veterinarians. Request a visit online and follow your pet’s visits, vaccines and receipts in your own portal.',
+  vetflowSlug: 'bayside-animal-clinic',
+
+  address: {
+    line1: '128 Maginhawa Street',
+    line2: 'Teachers Village, Quezon City',
+    mapQuery: 'Maginhawa Street, Teachers Village, Quezon City',
+  },
+  phone: '0917 555 0142',
+  phoneHref: '+639175550142',
+  email: 'hello@bayside-vet.example',
+  messenger: '', // e.g. 'https://m.me/baysidevet'
+  facebook: '', // e.g. 'https://facebook.com/baysidevet'
+
+  // 0 = Sunday … 6 = Saturday. Times in 24-hour HH:MM, Philippine time.
+  hours: [
+    { days: [1, 2, 3, 4, 5], label: 'Monday to Friday', open: '09:00', close: '18:00' },
+    { days: [6], label: 'Saturday', open: '09:00', close: '16:00' },
+    { days: [0], label: 'Sunday and holidays', open: null, close: null },
+  ],
+  emergencyNote: 'For emergencies outside these hours, call or text the clinic number for the on-call vet.',
+
+  highlights: [
+    { title: 'Three veterinarians', text: 'General practice, surgery and dentistry, and care for cats and small pets.' },
+    { title: 'In-house laboratory', text: 'Blood tests with same-day results, so treatment starts sooner.' },
+    { title: 'Your pet’s records online', text: 'See visits, vaccines, invoices and receipts in the pet owner portal.' },
+  ],
+
+  about: {
+    story: [
+      'Bayside Animal Clinic opened in Teachers Village to give pet owners in Quezon City careful, unhurried veterinary care close to home.',
+      'Our team treats dogs, cats, rabbits and other small pets. We explain every diagnosis and every cost before treatment, and we keep your pet’s records in one place so any of our vets can pick up where the last visit left off.',
+    ],
+    values: [
+      { title: 'Clear explanations', text: 'You know what we found, what we recommend and what it costs before we start.' },
+      { title: 'Gentle handling', text: 'Calm rooms, patient handling and separate waiting times for nervous pets.' },
+      { title: 'Records you can see', text: 'Vaccination dates, visit summaries and receipts are in your portal.' },
+    ],
+    facilities: ['Two consultation rooms', 'Surgery and recovery area', 'In-house laboratory', 'Ultrasound', 'Grooming room', 'Cat-only waiting area'],
+  },
+
+  services: [
+    { name: 'Consultation', price: 500, text: 'Full physical exam, history and a treatment plan.', bookable: true },
+    { name: 'Vaccination', price: 800, text: 'Core vaccines for puppies, kittens and adult pets, with a record card.', bookable: true },
+    { name: 'Anti-rabies vaccine', price: 350, text: 'Yearly rabies shot with certificate.', bookable: true },
+    { name: 'Deworming', price: 250, text: 'Oral or topical, dosed by weight.', bookable: true },
+    { name: 'Laboratory tests', price: 900, text: 'Complete blood count and chemistry with same-day results.', bookable: true },
+    { name: 'Ultrasound', price: 1500, text: 'Abdominal scan, read by the vet on the day.', bookable: true },
+    { name: 'Dental cleaning', price: 2500, text: 'Scaling and polish under anaesthesia, after a pre-check.', bookable: true },
+    { name: 'Spay and neuter', price: 4500, text: 'Includes pre-surgery check and pain relief to take home.', bookable: true },
+    { name: 'Grooming', price: 650, text: 'Bath, trim, nails and ear cleaning.', bookable: true },
+  ],
+  priceNote: 'Starting prices. Your vet confirms the final cost before any treatment.',
+
+  vets: [
+    { name: 'Dr. Camille Lim', initials: 'CL', focus: 'General practice, vaccinations and senior pet care.', days: 'Mon, Wed, Fri, Sat' },
+    { name: 'Dr. Paolo Garcia', initials: 'PG', focus: 'Soft-tissue surgery, dentistry and ultrasound.', days: 'Tue, Thu, Sat' },
+    { name: 'Dr. Rina Aquino', initials: 'RA', focus: 'Cats, rabbits and other small pets.', days: 'Mon to Thu' },
+  ],
+
+  bookingSteps: [
+    { title: 'Send a request', text: 'Choose the reason, a date and a preferred time, here or in your portal.' },
+    { title: 'We confirm the time', text: 'The front desk checks the vets’ schedule and confirms or suggests another slot.' },
+    { title: 'Follow it in your portal', text: 'See the booking, then your pet’s records, invoices and receipts after the visit.' },
+  ],
+
+  privacy: {
+    controller: 'Bayside Animal Clinic',
+    contactEmail: 'hello@bayside-vet.example',
+    updated: '5 December 2026',
+  },
+};
