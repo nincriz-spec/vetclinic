@@ -1,3 +1,5 @@
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '../account/AuthContext.jsx';
 import AppointmentForm from '../components/AppointmentForm.jsx';
 import { HoursTable, PageHeader, Steps, usePageTitle } from '../components/blocks.jsx';
 import Icon from '../components/Icon.jsx';
@@ -6,6 +8,9 @@ import { clinic } from '../content/clinic.js';
 
 export default function Appointment() {
   usePageTitle('Request an appointment');
+  const { user } = useAuth();
+  // Signed-in clients book from their account, choosing one of their pets.
+  if (user) return <Navigate to="/account/book" replace />;
   return (
     <>
       <PageHeader title="Request an appointment">
@@ -27,7 +32,7 @@ export default function Appointment() {
             <div className="side-card">
               <h2>How it works</h2>
               <Steps />
-              <PortalLink className="text-link">Already a client? Log in to your portal</PortalLink>
+              <PortalLink className="text-link">Already a client? Log in to book faster</PortalLink>
             </div>
           </aside>
         </div>

@@ -1,6 +1,7 @@
+import { useAuth } from '../account/AuthContext.jsx';
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { clinic, site } from '../content/clinic.js';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { clinic } from '../content/clinic.js';
 import { openStatus, rangeLabel } from '../utils/hours.js';
 import Icon from './Icon.jsx';
 
@@ -31,9 +32,23 @@ export function Logo({ light = false }) {
   );
 }
 
-export function PortalLink({ className = 'btn btn-outline', children = 'Pet owner login' }) {
-  if (!site.portalUrl) return null;
-  return <a className={className} href={site.portalUrl}>{children}</a>;
+/** Link to the client login page. */
+export function PortalLink({ className = 'btn btn-outline', children = 'Client login' }) {
+  return <Link className={className} to="/login">{children}</Link>;
+}
+
+/** Header link: "Log in", or "My account" once signed in. */
+function AccountLink() {
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  if (!user) return <Link className="btn btn-ghost login-link" to="/login"><Icon name="user" size={18} />Log in</Link>;
+  return (
+    <>
+      <Link className="btn btn-ghost login-link" to="/account"><Icon name="user" size={18} />My account</Link>
+      <button type="button" className="btn btn-ghost logout-link"
+        onClick={async () => { await signOut(); navigate('/'); }}>Log out</button>
+    </>
+  );
 }
 
 export function WhatsAppButton() {
@@ -63,7 +78,7 @@ export default function Layout() {
   return (
     <>
       <a href="#main" className="skip-link">Skip to content</a>
-      {site.demo && <div className="demo-ribbon">Demo website by VETFLOW · sample clinic, services and prices</div>}
+      {clinic.announcement && <div className="demo-ribbon">{clinic.announcement}</div>}
 
       <header className="header">
         <div className="container header-inner">
@@ -78,7 +93,7 @@ export default function Layout() {
               {NAV.map((n) => <NavLink key={n.to} to={n.to}>{n.label}</NavLink>)}
             </div>
             <div className="nav-actions">
-                            <PortalLink className="btn btn-ghost" />
+                            <AccountLink />
               <Link className="btn btn-primary btn-pill" to="/appointment">
                 Book appointment
                 <span className="btn-badge" aria-hidden="true"><Icon name="calendar" size={16} /></span>
@@ -112,6 +127,7 @@ export default function Layout() {
             <div className="footer-head">Explore</div>
             <Link to="/services">Services</Link>
             <Link to="/appointment">Book an appointment</Link>
+            <Link to="/login">Client login</Link>
             <Link to="/privacy">Privacy policy</Link>
             {clinic.facebook && <a href={clinic.facebook}>Facebook</a>}
           </nav>

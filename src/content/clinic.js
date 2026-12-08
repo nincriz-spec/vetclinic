@@ -4,18 +4,23 @@
 // the values below (and replace the logo in /public).
 // =====================================================================
 
+const env = import.meta.env;
+const supabaseKey = env.VITE_SUPABASE_PUBLISHABLE_KEY || env.VITE_SUPABASE_ANON_KEY || '';
+const live = Boolean(env.VITE_SUPABASE_URL && supabaseKey && env.VITE_CLINIC_SLUG);
+
 export const site = {
-  // true = shows the "demo website" ribbon and forms send nothing.
-  demo: true,
+  // VETFLOW connection. Set these in .env.local and on Vercel (see .env.example).
+  supabaseUrl: (env.VITE_SUPABASE_URL || '').replace(/\/(rest|auth)\/v1\/?.*$/, '').replace(/\/+$/, ''),
+  supabaseKey,
+  clinicSlug: env.VITE_CLINIC_SLUG || '',
 
-  // Where "Pet owner login" goes: the VETFLOW pet owner portal.
-  // Set VITE_PORTAL_URL in .env.local / Vercel; this is the fallback.
-  portalUrl: import.meta.env.VITE_PORTAL_URL || '',
+  // How the forms deliver:
+  //   'vetflow' – real client accounts, and bookings go to the clinic's VETFLOW appointments inbox
+  //   'display' – demo: show a thank-you only, nothing is sent
+  formMode: live ? 'vetflow' : 'display',
 
-  // How the forms deliver messages:
-  //   'display' – show a thank-you only (demo)
-  //   'vetflow' – send to the clinic's VETFLOW workspace (coming with the booking inbox)
-  formMode: 'display',
+  // Demo ribbon and "nothing was sent" notes show only when not connected.
+  demo: !live,
 };
 
 export const clinic = {
@@ -23,6 +28,8 @@ export const clinic = {
   shortName: 'Bayside',
   tagline: 'Veterinary care for dogs, cats and small pets in Quezon City',
   eyebrow: 'Veterinary clinic · Quezon City',
+  // The thin bar at the very top of every page. Leave empty ('') to hide it.
+  announcement: 'Book online anytime · See your pet’s records, vaccines and receipts in your account',
   // The home headline: first line in ink, second line in gold.
   headline: ['Calm, expert care', 'for every pet.'],
   // Put the clinic's own photo in /public and name it here, e.g. '/hero.jpg'.

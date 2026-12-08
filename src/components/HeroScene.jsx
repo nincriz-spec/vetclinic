@@ -18,7 +18,7 @@ export default function HeroScene() {
       <path d="M520 470V170a140 140 0 0 1 280 0v300z" fill="#E3D4BD" />
       <path d="M534 470V172a126 126 0 0 1 252 0v298z" fill="url(#hs-light)" />
       <path d="M660 46v424M534 250h252" stroke="#E3D4BD" strokeWidth="8" />
-      <circle cx="660" cy="250" r="260" fill="url(#hs-glow)" />
+      <circle className="hs-glow" cx="660" cy="250" r="260" fill="url(#hs-glow)" />
       {/* shelf with jars and plant */}
       <rect x="836" y="228" width="124" height="8" rx="2" fill="#CDB797" />
       <rect x="850" y="196" width="26" height="32" rx="6" fill="#F7F1E6" stroke="#D8C7AC" />
@@ -41,7 +41,7 @@ export default function HeroScene() {
       <g transform="translate(-320 0)">
       {/* golden retriever */}
       <ellipse cx="676" cy="574" rx="150" ry="16" fill="#8C7356" opacity="0.28" />
-      <path d="M590 520c-46-6-64-58-40-92" stroke="#C98C45" strokeWidth="26" fill="none" strokeLinecap="round" />
+      <path className="hs-dog-tail" d="M590 520c-46-6-64-58-40-92" stroke="#C98C45" strokeWidth="26" fill="none" strokeLinecap="round" />
       <path d="M580 530c0-82 44-142 108-142s100 54 100 128c0 40-14 58-34 58H612c-20 0-32-14-32-44z" fill="url(#hs-fur)" />
       <path d="M700 396c40 10 66 58 64 116l-30 6c4-50-10-96-34-122z" fill="#F0C98B" opacity="0.8" />
       <rect x="672" y="470" width="36" height="104" rx="18" fill="#E2A960" />
@@ -61,15 +61,15 @@ export default function HeroScene() {
       <ellipse cx="707" cy="248" rx="5" ry="3" fill="#6A5A50" />
       <path d="M690 278q22 18 44 0" stroke="#2B211C" strokeWidth="3.5" fill="none" strokeLinecap="round" />
       <path d="M700 284q12 22 26 0z" fill="#E0756C" />
-      <circle cx="682" cy="214" r="8" fill="#2B211C" /><circle cx="685" cy="211" r="2.6" fill="#fff" />
-      <circle cx="740" cy="214" r="8" fill="#2B211C" /><circle cx="743" cy="211" r="2.6" fill="#fff" />
+      <g className="hs-blink"><circle cx="682" cy="214" r="8" fill="#2B211C" /><circle cx="685" cy="211" r="2.6" fill="#fff" />
+      <circle cx="740" cy="214" r="8" fill="#2B211C" /><circle cx="743" cy="211" r="2.6" fill="#fff" /></g>
       <path d="M668 196q14-8 26 0M728 196q14-8 26 0" stroke="#A86F33" strokeWidth="3" fill="none" strokeLinecap="round" />
       </g>
       <g transform="translate(-290 0)">
       {/* ginger tabby cat */}
       <ellipse cx="858" cy="578" rx="80" ry="12" fill="#8C7356" opacity="0.28" />
-      <path d="M906 566c40-4 50-44 26-66" stroke="#D07B36" strokeWidth="16" fill="none" strokeLinecap="round" />
-      <path d="M922 548l12-6M930 530l13-2" stroke="#9F5320" strokeWidth="4" strokeLinecap="round" />
+      <g className="hs-cat-tail"><path d="M906 566c40-4 50-44 26-66" stroke="#D07B36" strokeWidth="16" fill="none" strokeLinecap="round" />
+      <path d="M922 548l12-6M930 530l13-2" stroke="#9F5320" strokeWidth="4" strokeLinecap="round" /></g>
       <ellipse cx="856" cy="520" rx="62" ry="56" fill="url(#hs-cat)" />
       <path d="M884 476c10 10 14 22 14 34M896 492c6 8 8 18 8 28M870 470c8 12 10 24 10 36" stroke="#A9561F" strokeWidth="5" fill="none" strokeLinecap="round" />
       <ellipse cx="840" cy="540" rx="34" ry="38" fill="#F6E2C8" />
@@ -80,8 +80,8 @@ export default function HeroScene() {
       <ellipse cx="845" cy="440" rx="50" ry="44" fill="url(#hs-cat)" />
       <path d="M833 402l3 14M845 400v15M857 402l-3 14M802 440h12M876 440h12M804 452h10M878 452h10" stroke="#A9561F" strokeWidth="4" strokeLinecap="round" />
       <ellipse cx="845" cy="458" rx="30" ry="20" fill="#F6E2C8" />
-      <ellipse cx="826" cy="436" rx="7" ry="8" fill="#9DB45A" /><ellipse cx="826" cy="437" rx="2.4" ry="6" fill="#2B211C" />
-      <ellipse cx="864" cy="436" rx="7" ry="8" fill="#9DB45A" /><ellipse cx="864" cy="437" rx="2.4" ry="6" fill="#2B211C" />
+      <g className="hs-blink hs-blink-late"><ellipse cx="826" cy="436" rx="7" ry="8" fill="#9DB45A" /><ellipse cx="826" cy="437" rx="2.4" ry="6" fill="#2B211C" />
+      <ellipse cx="864" cy="436" rx="7" ry="8" fill="#9DB45A" /><ellipse cx="864" cy="437" rx="2.4" ry="6" fill="#2B211C" /></g>
       <path d="M840 452l5 5 5-5z" fill="#D98C8C" />
       <path d="M818 458h-26M818 464h-24M872 458h26M872 464h24" stroke="#FFFFFF" strokeWidth="1.6" strokeLinecap="round" />
       </g>

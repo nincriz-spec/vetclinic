@@ -12,6 +12,17 @@ export default function Home() {
   return (
     <>
       <section className="hero">
+        <div className="hero-deco" aria-hidden="true">
+          <span className="hero-blob hero-blob-a" />
+          <span className="hero-blob hero-blob-b" />
+          <span className="hero-ring" />
+          <span className="hero-paw hero-paw-1"><Icon name="paw" size={22} /></span>
+          <span className="hero-paw hero-paw-2"><Icon name="paw" size={16} /></span>
+          <span className="hero-paw hero-paw-3"><Icon name="paw" size={18} /></span>
+          <span className="hero-spark hero-spark-1" />
+          <span className="hero-spark hero-spark-2" />
+          <span className="hero-spark hero-spark-3" />
+        </div>
         <div className="container hero-grid">
           <div className="hero-arch">
             <div className="arch">
@@ -35,6 +46,11 @@ export default function Home() {
               </Link>
               <a className="btn btn-outline btn-pill btn-lg" href={`tel:${clinic.phoneHref}`}><Icon name="phone" size={18} />{clinic.phone}</a>
             </div>
+            <Link className="client-line" to="/login">
+              <Icon name="user" size={18} />
+              <span>Already a client? <strong>Log in to your account</strong></span>
+              <Icon name="chevron" size={16} />
+            </Link>
             <BookingBar />
           </div>
         </div>

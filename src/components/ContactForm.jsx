@@ -25,6 +25,11 @@ export default function ContactForm() {
     if (!form.consent) e.consent = 'Please agree so we can reply to you.';
     setErrors(e);
     if (Object.keys(e).length) { document.getElementById(`ct-${Object.keys(e)[0]}`)?.focus(); return; }
+    if (!site.demo) {
+      // Live site: open the visitor's email app with the message addressed to the clinic.
+      const body = `${form.message.trim()}\n\n${form.name.trim()}\n${form.contact.trim()}`;
+      window.location.href = `mailto:${clinic.email}?subject=${encodeURIComponent(`Website message from ${form.name.trim()}`)}&body=${encodeURIComponent(body)}`;
+    }
     setSent(true);
   }
 
@@ -32,8 +37,8 @@ export default function ContactForm() {
     return (
       <div className="form-card done" role="status">
         <span className="done-icon"><Icon name="check" size={28} /></span>
-        <h2>Message received</h2>
-        <p>Thank you. {clinic.shortName} will reply to {form.contact} soon.</p>
+        <h2>{site.demo ? 'Message received' : 'Almost there'}</h2>
+        <p>{site.demo ? <>Thank you. {clinic.shortName} will reply to {form.contact} soon.</> : <>Your email app should open with the message ready. Press send there, or call us on {clinic.phone}.</>}</p>
         {site.demo && site.formMode === 'display' && <p className="demo-note">Demo website: this message was not sent.</p>}
         <div className="row-actions"><button type="button" className="btn btn-outline" onClick={() => { setForm(empty); setSent(false); }}>Send another message</button></div>
       </div>

@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { clinic, site } from '../content/clinic.js';
 import { formatTime, hoursFor } from '../utils/hours.js';
 import Icon from './Icon.jsx';
+import { sendBookingRequest } from '../utils/vetflow.js';
 
 const SPECIES = ['Dog', 'Cat', 'Rabbit', 'Bird', 'Other'];
 
@@ -53,6 +54,8 @@ export default function AppointmentForm() {
   });
   const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [sendError, setSendError] = useState('');
 
   const slots = slotsFor(form.date);
   const closedThatDay = form.date && slots.length === 0;
@@ -77,17 +80,29 @@ export default function AppointmentForm() {
     return e;
   }
 
-  function submit(ev) {
+  async function submit(ev) {
     ev.preventDefault();
+    if (busy) return;
     if (form.website) return; // spam trap: real visitors never fill this hidden field
     const e = validate();
     setErrors(e);
+    setSendError('');
     if (Object.keys(e).length) {
       document.getElementById(`ap-${Object.keys(e)[0]}`)?.focus();
       return;
     }
-    // formMode 'vetflow' will send this to the clinic's VETFLOW workspace.
-    // In 'display' mode (this demo) nothing is sent.
+    // 'vetflow': goes to the clinic's appointments inbox. 'display' (demo): nothing is sent.
+    if (site.formMode === 'vetflow') {
+      setBusy(true);
+      try {
+        await sendBookingRequest(form);
+      } catch (err) {
+        setBusy(false);
+        setSendError(err.message);
+        return;
+      }
+      setBusy(false);
+    }
     setSent({ ...form });
   }
 
@@ -101,6 +116,9 @@ export default function AppointmentForm() {
           Thank you, {sent.ownerName.split(' ')[0]}. {clinic.shortName}’s front desk will confirm <strong>{sent.petName}</strong>’s{' '}
           {sent.reason.toLowerCase()} for <strong>{when}, {formatTime(sent.time)}</strong> by text or call on {sent.phone}.
         </p>
+        {site.formMode === 'vetflow' && (
+          <p className="muted small">Want to follow your bookings and your pet’s records online? <Link className="text-link" to="/register">Create a free account</Link>.</p>
+        )}
         {site.demo && site.formMode === 'display' && (
           <p className="demo-note">This is a demo website, so the request was not sent. On a clinic’s live website it goes straight to the front desk in VETFLOW.</p>
         )}
@@ -174,8 +192,9 @@ export default function AppointmentForm() {
       </label>
       {err('consent')}
 
+      {sendError && <p className="field-err send-err" role="alert">{sendError}</p>}
       <div className="form-foot">
-        <button className="btn btn-primary btn-lg">Send request</button>
+        <button className="btn btn-primary btn-lg" disabled={busy}>{busy ? 'Sending…' : 'Send request'}</button>
         <span className="muted small">The front desk confirms your time, usually within the day.</span>
       </div>
     </form>
