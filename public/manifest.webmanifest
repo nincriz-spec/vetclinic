@@ -6,7 +6,7 @@
   "start_url": "/account",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#FAF3EA",
+  "background_color": "#F3E4C6",
   "theme_color": "#A2532E",
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },

@@ -70,6 +70,7 @@ export default function AccountLayout() {
   }
 
   const tab = ({ isActive }) => `op-tab${isActive ? ' active' : ''}`;
+  const bottom = ({ isActive }) => `op-bottom-item${isActive ? ' active' : ''}`;
 
   return (
     <div className="op">
@@ -82,11 +83,11 @@ export default function AccountLayout() {
         </div>
         {customerId && (
           <nav className="container op-tabs" aria-label="Your account">
-            <NavLink end to="/account" className={tab}><Icon name="paw" size={18} />Overview</NavLink>
-            <NavLink to="/account/pets" className={tab}><Icon name="heart" size={18} />My pets</NavLink>
+            <NavLink end to="/account" className={tab}><Icon name="home" size={18} />Home</NavLink>
+            <NavLink to="/account/pets" className={tab}><Icon name="paw" size={18} />My pets</NavLink>
             <NavLink to="/account/book" className={tab}><Icon name="calendar" size={18} />Book</NavLink>
             <NavLink to="/account/appointments" className={tab}><Icon name="clock" size={18} />Visits</NavLink>
-            <NavLink to="/account/invoices" className={tab}><Icon name="shield" size={18} />Invoices</NavLink>
+            <NavLink to="/account/invoices" className={tab}><Icon name="receipt" size={18} />Invoices</NavLink>
           </nav>
         )}
       </div>
@@ -105,6 +106,16 @@ export default function AccountLayout() {
           </form>
         )}
       </div>
+
+      {customerId && (
+        <nav className="op-bottom-nav no-print" aria-label="Your account">
+          <NavLink end to="/account" className={bottom}><Icon name="home" size={22} /><span>Home</span></NavLink>
+          <NavLink to="/account/pets" className={bottom}><Icon name="paw" size={22} /><span>My pets</span></NavLink>
+          <NavLink to="/account/book" className={({ isActive }) => `op-bottom-book${isActive ? ' active' : ''}`}><span className="op-bottom-plus"><Icon name="plus" size={24} /></span><span>Book</span></NavLink>
+          <NavLink to="/account/appointments" className={bottom}><Icon name="clock" size={22} /><span>Visits</span></NavLink>
+          <NavLink to="/account/invoices" className={bottom}><Icon name="receipt" size={22} /><span>Invoices</span></NavLink>
+        </nav>
+      )}
     </div>
   );
 }

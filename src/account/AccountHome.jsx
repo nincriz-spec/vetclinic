@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
-import Icon from '../components/Icon.jsx';
+import Icon, { serviceIcon } from '../components/Icon.jsx';
+import PetAvatar from '../components/PetAvatar.jsx';
+import { clinic as content } from '../content/clinic.js';
 import { Spinner as Loading } from './AccountLayout.jsx';
 import NotificationsCard from './NotificationsCard.jsx';
 import TodayMedicines from './TodayMedicines.jsx';
 import { useAuth } from './AuthContext.jsx';
 import { supabase } from '../lib/supabase.js';
 import { ageLabel, APPT_STATUS, dayLabel, hhmmLabel, SPECIES_LABEL, todayIn, whenLabel } from '../utils/booking.js';
-import { greeting, peso } from '../utils/format.js';
+import { dueIn, greeting, peso } from '../utils/format.js';
 
 export default function AccountHome() {
   const { clinic, customerId } = useOutletContext();
@@ -57,88 +59,137 @@ export default function AccountHome() {
 
   if (!data) return <Loading />;
   const next = data.upcoming.find((a) => a.status === 'confirmed');
+  const waiting = data.upcoming.filter((a) => a.status === 'requested');
   const unread = data.notes.filter((n) => !n.read_at).length;
   const firstName = profile?.full_name?.split(' ')[0];
+  const firstPet = data.pets[0];
+  const TILES = ['peach', 'mint', 'sky', 'butter', 'lilac', 'rose'];
+  const quick = [
+    { label: 'Book', icon: 'calendar', to: '/account/book', tone: 'peach' },
+    { label: 'My pets', icon: 'paw', to: '/account/pets', tone: 'mint' },
+    { label: 'Medicines', icon: 'pill', to: firstPet ? `/account/pets/${firstPet.id}?tab=medicines` : '/account/pets', tone: 'sky' },
+    { label: 'Invoices', icon: 'receipt', to: '/account/invoices', tone: 'butter' },
+    { label: 'Call us', icon: 'phone', href: `tel:${content.phoneHref}`, tone: 'lilac' },
+  ];
 
   return (
-    <div className="op-page">
-      <h1 className="op-title">{greeting()}{firstName ? `, ${firstName}` : ''}</h1>
+    <div className="op-page op-home">
+      <header className="home-hello">
+        <div>
+          <span className="home-greet">{greeting()},</span>
+          <h1>{firstName || 'there'} <span className="home-wave" aria-hidden="true">👋</span></h1>
+          <p>A happier, healthier day for your pets!</p>
+        </div>
+        <a href="#updates" className="home-bell" aria-label={`Updates${unread ? `, ${unread} new` : ''}`}>
+          <Icon name="bell" size={22} />{unread > 0 && <span className="home-bell-dot">{unread}</span>}
+        </a>
+      </header>
+
+      <section className="home-banner">
+        <div className="home-banner-text">
+          <span className="home-script">Happy pets, brighter lives ♡</span>
+          <h2>Because they deserve the best</h2>
+          <Link to="/account/book" className="home-banner-btn">Book a visit <Icon name="arrow" size={16} /></Link>
+        </div>
+        <div className="home-banner-art" aria-hidden="true">
+          <PetAvatar pet={{ species: 'dog', name: 'b' }} size={120} className="art-dog" />
+          <PetAvatar pet={{ species: 'cat', name: 'a' }} size={92} className="art-cat" />
+        </div>
+      </section>
+
+      <nav className="home-quick" aria-label="Quick actions">
+        {quick.map((q) => {
+          const inner = <><span className={`tile tile-${q.tone}`}><Icon name={q.icon} size={22} /></span><span>{q.label}</span></>;
+          return q.href ? <a key={q.label} href={q.href} className="home-quick-item">{inner}</a>
+            : <Link key={q.label} to={q.to} className="home-quick-item">{inner}</Link>;
+        })}
+      </nav>
 
       <NotificationsCard />
 
-      {next ? (
-        <section className="op-hero-card">
-          <span className="op-kicker">Next visit</span>
-          <strong>{whenLabel(next.start_at)}</strong>
-          <span>{next.pets?.name} · {next.appointment_types?.name ?? 'Visit'}{next.vet?.full_name ? ` · ${next.vet.full_name}` : ''}</span>
-          {next.clinic_message && <em>“{next.clinic_message}”</em>}
-        </section>
-      ) : (
-        <Link to={`/account/book`} className="op-hero-card op-hero-cta">
-          <span className="op-kicker">No visit booked</span>
-          <strong>Request an appointment</strong>
-          <span>Choose your pet, the service and a time that suits you.</span>
-        </Link>
-      )}
-
-      {data.owed > 0 && (
-        <Link to="/account/invoices" className="op-row op-owed">
-          <div><strong>Balance to pay: {peso(data.owed)}</strong><small>{data.owedCount} open invoice{data.owedCount === 1 ? '' : 's'}</small></div>
-          <span className="op-link">View invoices ›</span>
-        </Link>
-      )}
-
-      {data.due.length > 0 && (
+      {(next || waiting.length > 0) && (
         <section className="op-section">
-          <h2>Coming up for your pets</h2>
-          {data.due.map((v) => (
-            <Link key={v.id} to={`/account/book?pet=${v.pet_id}`} className="op-row">
-              <div><strong>{v.pet}</strong> · {v.what}<small>{v.date < data.today ? 'Overdue since' : 'Due'} {dayLabel(v.date)}</small></div>
-              <span className={`op-pill ${v.date < data.today ? 'bad' : 'warn'}`}>Book</span>
+          <div className="op-section-head"><h2>Upcoming{next?.pets?.name ? ` for ${next.pets.name}` : ''}</h2><Link to="/account/appointments">View all</Link></div>
+          {next && (
+            <Link to="/account/appointments" className="care-row care-row-strong">
+              <span className="tile tile-peach"><Icon name="calendar" size={20} /></span>
+              <div><strong>{next.appointment_types?.name ?? 'Visit'}</strong><small>{[next.pets?.name, next.vet?.full_name].filter(Boolean).join(' · ')}</small><small className="care-when">{whenLabel(next.start_at)}</small></div>
+              <span className="op-pill good">Confirmed</span>
             </Link>
-          ))}
-        </section>
-      )}
-
-      <TodayMedicines meds={data.meds} doses={data.doses} today={data.today} slug={clinic.slug} onChange={load} />
-
-      {data.upcoming.some((a) => a.status === 'requested') && (
-        <section className="op-section">
-          <h2>Waiting for the clinic</h2>
-          {data.upcoming.filter((a) => a.status === 'requested').map((a) => (
-            <div key={a.id} className="op-row">
-              <div><strong>{a.pets?.name}</strong> · {a.appointment_types?.name ?? 'Visit'}<small>{dayLabel(a.requested_date)}{a.requested_time ? `, ${hhmmLabel(a.requested_time)}` : ''}</small></div>
+          )}
+          {waiting.map((a) => (
+            <div key={a.id} className="care-row">
+              <span className="tile tile-butter"><Icon name="clock" size={20} /></span>
+              <div><strong>{a.appointment_types?.name ?? 'Visit'} · {a.pets?.name}</strong><small>{dayLabel(a.requested_date)}{a.requested_time ? `, ${hhmmLabel(a.requested_time)}` : ''}</small></div>
               <span className="op-pill warn">{APPT_STATUS.requested}</span>
             </div>
           ))}
         </section>
       )}
 
-      <section className="op-section">
-        <div className="op-section-head"><h2>My pets</h2><Link to={`/account/pets`}>{data.pets.length ? 'Manage' : 'Add a pet'}</Link></div>
-        {data.pets.length === 0 ? (
-          <Link to={`/account/pets`} className="op-empty">Add your first pet so you can book a visit.</Link>
-        ) : (
-          <div className="op-pets">
-            {data.pets.map((p) => (
-              <Link key={p.id} to={`/account/pets/${p.id}`} className="op-pet">
-                <span className="op-pet-badge" aria-hidden="true">{p.name.slice(0, 1)}</span>
-                <strong>{p.name}</strong>
-                <small>{[SPECIES_LABEL[p.species], p.breed, ageLabel(p.birth_date)].filter(Boolean).join(' · ')}</small>
+      {data.owed > 0 && (
+        <Link to="/account/invoices" className="care-row care-owed">
+          <span className="tile tile-rose"><Icon name="receipt" size={20} /></span>
+          <div><strong>Balance to pay: {peso(data.owed)}</strong><small>{data.owedCount} open invoice{data.owedCount === 1 ? '' : 's'}</small></div>
+          <Icon name="chevron" size={18} />
+        </Link>
+      )}
+
+      {data.due.length > 0 && (
+        <section className="op-section">
+          <div className="op-section-head"><h2>Next care due</h2></div>
+          {data.due.map((v) => {
+            const d = dueIn(v.date, data.today);
+            return (
+              <Link key={v.id} to={`/account/book?pet=${v.pet_id}`} className="care-row">
+                <span className={`tile tile-${v.what.startsWith('Follow') ? 'sky' : 'mint'}`}><Icon name={v.what.startsWith('Follow') ? 'stethoscope' : 'syringe'} size={20} /></span>
+                <div><strong>{v.what}</strong><small>{v.pet} · {dayLabel(v.date)}</small></div>
+                <span className={`op-pill ${d.tone}`}>{d.label}</span>
               </Link>
-            ))}
-          </div>
-        )}
+            );
+          })}
+        </section>
+      )}
+
+      <div id="meds"><TodayMedicines meds={data.meds} doses={data.doses} today={data.today} slug={clinic.slug} onChange={load} /></div>
+
+      <section className="op-section">
+        <div className="op-section-head"><h2>My pets</h2><Link to="/account/pets">{data.pets.length ? 'View all' : 'Add a pet'}</Link></div>
+        <div className="pet-strip">
+          {data.pets.map((p) => (
+            <Link key={p.id} to={`/account/pets/${p.id}`} className="pet-strip-item">
+              <PetAvatar pet={p} size={68} ring />
+              <strong>{p.name}</strong>
+              <small>{SPECIES_LABEL[p.species]}{p.birth_date ? ` · ${ageLabel(p.birth_date)}` : ''}</small>
+            </Link>
+          ))}
+          <Link to="/account/pets?add=1" className="pet-strip-item">
+            <span className="pet-add" aria-hidden="true"><Icon name="plus" size={24} /></span>
+            <strong>Add pet</strong>
+          </Link>
+        </div>
       </section>
 
       <section className="op-section">
+        <div className="op-section-head"><h2>Our services</h2><Link to="/services">See prices</Link></div>
+        <div className="home-cats">
+          {content.services.filter((s) => s.bookable !== false).slice(0, 6).map((s, i) => (
+            <Link key={s.name} to={`/account/book?service=${encodeURIComponent(s.name)}`} className="home-cat">
+              <span className={`tile tile-${TILES[i % TILES.length]}`}><Icon name={serviceIcon(s.name)} size={24} /></span>
+              <span>{s.name}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="op-section" id="updates">
         <div className="op-section-head"><h2>Updates {unread > 0 && <span className="op-count">{unread}</span>}</h2>{unread > 0 && <button type="button" className="op-link" onClick={markRead}>Mark all read</button>}</div>
         {data.notes.length === 0 ? <p className="op-muted">Updates from {clinic.name} appear here.</p> : (
           <ul className="op-notes">
             {data.notes.map((n) => (
               <li key={n.id} className={n.read_at ? '' : 'unread'}>
-                <Icon name="clock" size={18} />
-                <div>{n.link ? <Link to={n.link.replace(/^\/c\/[^/]+/, '/account')}><strong>{n.title}</strong></Link> : <strong>{n.title}</strong>}{n.body && <p>{n.body}</p>}<small>{whenLabel(n.created_at)}</small></div>
+                <Icon name="bell" size={18} />
+                <div>{n.link ? <Link to={n.link.startsWith('/') ? n.link.replace(/^\/c\/[^/]+/, '/account') : `/account/${n.link}`}><strong>{n.title}</strong></Link> : <strong>{n.title}</strong>}{n.body && <p>{n.body}</p>}<small>{whenLabel(n.created_at)}</small></div>
               </li>
             ))}
           </ul>

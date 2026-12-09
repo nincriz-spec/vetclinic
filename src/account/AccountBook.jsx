@@ -25,9 +25,11 @@ export default function AccountBook() {
     ]).then(([p, t]) => {
       setPets(p.data ?? []);
       setTypes(t.data ?? []);
-      setForm((f) => ({ ...f, pet: f.pet || (p.data?.length === 1 ? p.data[0].id : ''), type: f.type || t.data?.[0]?.id || '' }));
+      const wanted = (params.get('service') || '').toLowerCase();
+      const match = wanted && (t.data ?? []).find((x) => x.name.toLowerCase() === wanted || x.name.toLowerCase().includes(wanted) || wanted.includes(x.name.toLowerCase()));
+      setForm((f) => ({ ...f, pet: f.pet || (p.data?.length === 1 ? p.data[0].id : ''), type: f.type || match?.id || t.data?.[0]?.id || '' }));
     });
-  }, [customerId, clinic.id]);
+  }, [customerId, clinic.id, params]);
 
   if (!pets) return <Loading />;
   if (pets.length === 0) {
