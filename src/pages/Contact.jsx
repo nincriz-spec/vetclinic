@@ -7,7 +7,7 @@ export default function Contact() {
   usePageTitle('Contact');
   return (
     <>
-      <PageHeader title="Contact and directions">Call, text or message us, or drop by during opening hours.</PageHeader>
+      <PageHeader title="Contact and directions" eyebrow="Contact">Call, text or message us, or drop by during opening hours.</PageHeader>
       <section className="section">
         <div className="container contact">
           <div className="contact-info">

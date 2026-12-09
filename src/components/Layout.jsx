@@ -5,6 +5,7 @@ import { clinic } from '../content/clinic.js';
 import { openStatus, rangeLabel } from '../utils/hours.js';
 import Icon from './Icon.jsx';
 import LiveAlerts from './LiveAlerts.jsx';
+import { useScrollEffects } from './motion.js';
 
 const NAV = [
   { to: '/services', label: 'Services' },
@@ -73,6 +74,7 @@ export default function Layout() {
     setMenuOpen(false);
     window.scrollTo(0, 0);
   }, [location.pathname]);
+  useScrollEffects(location.pathname);
 
   const year = new Date().getFullYear();
 

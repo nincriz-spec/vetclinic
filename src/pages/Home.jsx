@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
-import { CallToAction, HoursTable, MapEmbed, ServiceList, Steps, usePageTitle, VetCards } from '../components/blocks.jsx';
+import { AppShowcase, CallToAction, MapEmbed, ServiceList, Steps, usePageTitle, VetCards, VisitCard } from '../components/blocks.jsx';
 import BookingBar from '../components/BookingBar.jsx';
 import HeroScene from '../components/HeroScene.jsx';
 import Icon from '../components/Icon.jsx';
 import { clinic } from '../content/clinic.js';
-import { openStatus, rangeLabel } from '../utils/hours.js';
+import { openStatus } from '../utils/hours.js';
 
 export default function Home() {
   usePageTitle();
@@ -109,21 +109,18 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section">
+      <AppShowcase />
+
+      <section className="section alt">
         <div className="container">
-          <h2 className="section-title">How booking works</h2>
+          <h2 className="section-title center">How booking works</h2>
           <Steps />
         </div>
       </section>
 
-      <section className="section alt">
+      <section className="section">
         <div className="container visit">
-          <div>
-            <h2 className="section-title">Visit us</h2>
-            <p className="address">{clinic.address.line1}<br />{clinic.address.line2}</p>
-            <HoursTable />
-            <p className="muted small">{clinic.emergencyNote}</p>
-          </div>
+          <VisitCard />
           <MapEmbed />
         </div>
       </section>

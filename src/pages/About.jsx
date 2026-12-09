@@ -6,7 +6,7 @@ export default function About() {
   usePageTitle('About us');
   return (
     <>
-      <PageHeader title={`About ${clinic.name}`}>{clinic.about.story[0]}</PageHeader>
+      <PageHeader title={`About ${clinic.name}`} eyebrow="About">{clinic.about.story[0]}</PageHeader>
       <section className="section">
         <div className="container about">
           <div className="prose">
