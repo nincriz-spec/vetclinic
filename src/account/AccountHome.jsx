@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import { Spinner as Loading } from './AccountLayout.jsx';
+import NotificationsCard from './NotificationsCard.jsx';
 import TodayMedicines from './TodayMedicines.jsx';
 import { useAuth } from './AuthContext.jsx';
 import { supabase } from '../lib/supabase.js';
@@ -42,6 +43,11 @@ export default function AccountHome() {
   }, [customerId, clinic.id]);
 
   useEffect(() => { load(); }, [load]);
+  // Refresh when a new update arrives from the clinic.
+  useEffect(() => {
+    window.addEventListener('vetflow:notification', load);
+    return () => window.removeEventListener('vetflow:notification', load);
+  }, [load]);
 
   async function markRead() {
     const ids = data.notes.filter((n) => !n.read_at).map((n) => n.id);
@@ -57,6 +63,8 @@ export default function AccountHome() {
   return (
     <div className="op-page">
       <h1 className="op-title">{greeting()}{firstName ? `, ${firstName}` : ''}</h1>
+
+      <NotificationsCard />
 
       {next ? (
         <section className="op-hero-card">

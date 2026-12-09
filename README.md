@@ -79,3 +79,19 @@ The clinic must be in **Setup** or **Active** status in VETFLOW.
 2. Add the three VETFLOW values under **Settings → Environment Variables**, then redeploy. Add the clinic's domain with `/**` to Supabase's Redirect URLs.
 3. **Settings → Domains**: add the clinic's domain (for example `baysidevet.com`) and follow Vercel's instructions to update the domain's DNS records.
 4. HTTPS is set up automatically.
+
+## Phone notifications
+
+Owners can install the website on their phone (Add to Home Screen) and get
+notifications when a visit is confirmed, a record or invoice is ready, a
+reminder is sent, and when a medicine dose is due.
+
+One-time setup, in this folder:
+
+    bash setup-push.sh
+
+It creates the keys, deploys the `send-push` function to Supabase and writes
+`push-setup.sql`: run that once in Supabase → SQL Editor, then restart
+`npm run dev`. iPhones need iOS 16.4 or later and the site added to the Home
+Screen first. Without this setup, updates still pop up (with a chime) while
+the website is open.

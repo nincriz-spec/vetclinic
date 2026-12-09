@@ -13,6 +13,8 @@ export const site = {
   supabaseUrl: (env.VITE_SUPABASE_URL || '').replace(/\/(rest|auth)\/v1\/?.*$/, '').replace(/\/+$/, ''),
   supabaseKey,
   clinicSlug: env.VITE_CLINIC_SLUG || '',
+  // Phone notifications (set by setup-push.sh). Empty = live alerts only while the site is open.
+  vapidPublicKey: env.VITE_VAPID_PUBLIC_KEY || '',
 
   // How the forms deliver:
   //   'vetflow' – real client accounts, and bookings go to the clinic's VETFLOW appointments inbox
@@ -24,10 +26,10 @@ export const site = {
 };
 
 export const clinic = {
-  name: 'Bayside Animal Clinic',
-  shortName: 'Bayside',
-  tagline: 'Veterinary care for dogs, cats and small pets in Quezon City',
-  eyebrow: 'Veterinary clinic · Quezon City',
+  name: 'Crizel’s Pet Clinic',
+  shortName: 'Crizel’s',
+  tagline: 'Veterinary care for dogs, cats and small pets in Caniogan City',
+  eyebrow: 'Veterinary clinic · Caniogan City',
   // The thin bar at the very top of every page. Leave empty ('') to hide it.
   announcement: 'Book online anytime · See your pet’s records, vaccines and receipts in your account',
   // The home headline: first line in ink, second line in gold.
@@ -38,18 +40,18 @@ export const clinic = {
   heroImageAlt: 'A veterinarian and a pet owner with their dog and cat at the clinic',
   intro:
     'Consultations, vaccinations, surgery, dentistry, laboratory tests and grooming, by a team of three veterinarians. Request a visit online and follow your pet’s visits, vaccines and receipts in your own portal.',
-  vetflowSlug: 'bayside-animal-clinic',
+  vetflowSlug: 'bayside-animal-clinic-test',
 
   address: {
-    line1: '128 Maginhawa Street',
-    line2: 'Teachers Village, Quezon City',
-    mapQuery: 'Maginhawa Street, Teachers Village, Quezon City',
+    line1: 'Brgy. Escoda',
+    line2: 'Caniogan City 2907',
+    mapQuery: 'Brgy. Escoda, Caniogan City 2907',
   },
-  phone: '0917 555 0142',
-  phoneHref: '+639175550142',
-  email: 'hello@bayside-vet.example',
+  phone: '091987654321',
+  phoneHref: '+6391987654321',
+  email: 'crizelpetclinic@example.com',
   messenger: '', // e.g. 'https://m.me/baysidevet'
-  whatsapp: '639175550142', // international format, digits only; '' hides the chat button
+  whatsapp: '6391987654321', // international format, digits only; '' hides the chat button
   facebook: '', // e.g. 'https://facebook.com/baysidevet'
 
   // 0 = Sunday … 6 = Saturday. Times in 24-hour HH:MM, Philippine time.
@@ -84,7 +86,7 @@ export const clinic = {
 
   about: {
     story: [
-      'Bayside Animal Clinic opened in Teachers Village to give pet owners in Quezon City careful, unhurried veterinary care close to home.',
+      'Crizel’s Pet Clinic opened in Brgy. Escoda to give pet owners in Caniogan City careful, unhurried veterinary care close to home.',
       'Our team treats dogs, cats, rabbits and other small pets. We explain every diagnosis and every cost before treatment, and we keep your pet’s records in one place so any of our vets can pick up where the last visit left off.',
     ],
     values: [
@@ -109,9 +111,9 @@ export const clinic = {
   priceNote: 'Starting prices. Your vet confirms the final cost before any treatment.',
 
   vets: [
-    { name: 'Dr. Camille Lim', initials: 'CL', focus: 'General practice, vaccinations and senior pet care.', days: 'Mon, Wed, Fri, Sat' },
-    { name: 'Dr. Paolo Garcia', initials: 'PG', focus: 'Soft-tissue surgery, dentistry and ultrasound.', days: 'Tue, Thu, Sat' },
-    { name: 'Dr. Rina Aquino', initials: 'RA', focus: 'Cats, rabbits and other small pets.', days: 'Mon to Thu' },
+    { name: 'Dr. Wilson', initials: 'W', focus: 'General practice, vaccinations and senior pet care.', days: 'Mon, Wed, Fri, Sat' },
+    { name: 'Dr. Glory', initials: 'G', focus: 'Soft-tissue surgery, dentistry and ultrasound.', days: 'Tue, Thu, Sat' },
+    { name: 'Dr. Shielo', initials: 'S', focus: 'Cats, rabbits and other small pets.', days: 'Mon to Thu' },
   ],
 
   bookingSteps: [
@@ -121,8 +123,8 @@ export const clinic = {
   ],
 
   privacy: {
-    controller: 'Bayside Animal Clinic',
-    contactEmail: 'hello@bayside-vet.example',
+    controller: 'Crizel’s Pet Clinic',
+    contactEmail: 'crizelpetclinic@example.com',
     updated: '5 December 2026',
   },
 };

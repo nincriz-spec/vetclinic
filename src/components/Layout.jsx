@@ -4,6 +4,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { clinic } from '../content/clinic.js';
 import { openStatus, rangeLabel } from '../utils/hours.js';
 import Icon from './Icon.jsx';
+import LiveAlerts from './LiveAlerts.jsx';
 
 const NAV = [
   { to: '/services', label: 'Services' },
@@ -139,6 +140,7 @@ export default function Layout() {
       </footer>
 
       <WhatsAppButton />
+      <LiveAlerts />
     </>
   );
 }

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
+import { forgetDeviceOnSignOut } from '../utils/push.js';
 
 const AuthContext = createContext({ user: null, profile: null, loading: false, live: false });
 
@@ -37,7 +38,8 @@ export function AuthProvider({ children }) {
     }),
     sendPasswordReset: (email) => supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/account/password` }),
     updatePassword: (password) => supabase.auth.updateUser({ password }),
-    signOut: () => supabase.auth.signOut(),
+    // A signed-out phone stops getting this owner's notifications.
+    signOut: async () => { await forgetDeviceOnSignOut(); return supabase.auth.signOut(); },
   }), [user, profile, loading]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

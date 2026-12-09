@@ -1,0 +1,5 @@
+# Only used by setup-push.sh to deploy the send-push function.
+project_id = "clinic-website"
+
+[functions.send-push]
+verify_jwt = false
