@@ -1,7 +1,7 @@
 import { useAuth } from '../account/AuthContext.jsx';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { clinic } from '../content/clinic.js';
+import { clinic, site } from '../content/clinic.js';
 import { openStatus, rangeLabel } from '../utils/hours.js';
 import Icon from './Icon.jsx';
 import LiveAlerts from './LiveAlerts.jsx';
@@ -96,7 +96,7 @@ export default function Layout() {
               {NAV.map((n) => <NavLink key={n.to} to={n.to}>{n.label}</NavLink>)}
             </div>
             <div className="nav-actions">
-                            <AccountLink />
+                            {site.accounts && <AccountLink />}
               <Link className="btn btn-primary btn-pill" to="/appointment">
                 Book appointment
                 <span className="btn-badge" aria-hidden="true"><Icon name="calendar" size={16} /></span>
@@ -130,14 +130,14 @@ export default function Layout() {
             <div className="footer-head">Explore</div>
             <Link to="/services">Services</Link>
             <Link to="/appointment">Book an appointment</Link>
-            <Link to="/login">Client login</Link>
+            {site.accounts && <Link to="/login">Client login</Link>}
             <Link to="/privacy">Privacy policy</Link>
             {clinic.facebook && <a href={clinic.facebook}>Facebook</a>}
           </nav>
         </div>
         <div className="container footer-base">
           <span>© {year} {clinic.name}</span>
-          <span>Bookings and records powered by VETFLOW</span>
+          <span>{site.accounts ? 'Bookings and records powered by VETFLOW by CN' : 'Website by CN'}</span>
         </div>
       </footer>
 

@@ -17,7 +17,7 @@ export default function AccountAppointments() {
 
   const load = useCallback(async () => {
     const { data } = await supabase.from('appointments')
-      .select('id, status, start_at, requested_date, requested_time, owner_notes, clinic_message, created_at, pets(name), appointment_types(name), vet:profiles(full_name)')
+      .select('id, status, start_at, requested_date, requested_time, owner_notes, clinic_message, created_at, video_link, pets(name), appointment_types(name, is_online), vet:profiles(full_name)')
       .eq('customer_id', customerId).order('created_at', { ascending: false }).limit(100);
     setRows(data ?? []);
   }, [customerId]);
@@ -49,6 +49,7 @@ export default function AccountAppointments() {
         <div><strong>{a.pets?.name}</strong> · {a.appointment_types?.name ?? 'Visit'} <span className={`op-pill ${TONE[a.status]}`}>{a.status === 'requested' ? 'Waiting for clinic' : APPT_STATUS[a.status]}</span></div>
         {a.vet?.full_name && <small>With {a.vet.full_name}</small>}
         {a.clinic_message && <p className="op-msg">{clinic.name}: “{a.clinic_message}”</p>}
+        <VideoJoin a={a} />
       </div>
       {canCancel && <button type="button" className="op-link" onClick={() => { setCancelling(a); setError(''); }}>Cancel</button>}
     </li>
@@ -89,4 +90,19 @@ export default function AccountAppointments() {
       )}
     </div>
   );
+}
+
+/** Online consultations: the clinic's video call link, or a note that it is coming. */
+export function VideoJoin({ a }) {
+  if (!a.appointment_types?.is_online && !a.video_link) return null;
+  if (!['requested', 'confirmed'].includes(a.status)) return null;
+  if (a.status === 'confirmed' && a.video_link) {
+    return (
+      <a className="video-join" href={a.video_link} target="_blank" rel="noopener noreferrer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2" /><path d="M16 10l5-3v10l-5-3z" /></svg>
+        Join video call
+      </a>
+    );
+  }
+  return <small className="video-wait">Online consultation · the clinic will add the video call link here.</small>;
 }

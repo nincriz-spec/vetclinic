@@ -7,6 +7,10 @@
 const env = import.meta.env;
 const supabaseKey = env.VITE_SUPABASE_PUBLISHABLE_KEY || env.VITE_SUPABASE_ANON_KEY || '';
 const live = Boolean(env.VITE_SUPABASE_URL && supabaseKey && env.VITE_CLINIC_SLUG);
+// Package sold to this clinic:
+//   VITE_SITE_MODE=website  → website only: no client accounts; bookings go to the clinic by WhatsApp or email
+//   anything else           → VETFLOW Complete: client accounts, and bookings go into VETFLOW
+const websiteOnly = (env.VITE_SITE_MODE || '').trim().toLowerCase() === 'website';
 
 export const site = {
   // VETFLOW connection. Set these in .env.local and on Vercel (see .env.example).
@@ -16,13 +20,18 @@ export const site = {
   // Phone notifications (set by setup-push.sh). Empty = live alerts only while the site is open.
   vapidPublicKey: env.VITE_VAPID_PUBLIC_KEY || '',
 
+  // Website only (no VETFLOW): hides client accounts and the "in your pocket" section.
+  websiteOnly,
+  accounts: !websiteOnly,
+
   // How the forms deliver:
   //   'vetflow' – real client accounts, and bookings go to the clinic's VETFLOW appointments inbox
+  //   'message' – website only: the booking opens WhatsApp (or email) with the request ready to send
   //   'display' – demo: show a thank-you only, nothing is sent
-  formMode: live ? 'vetflow' : 'display',
+  formMode: websiteOnly ? 'message' : live ? 'vetflow' : 'display',
 
-  // Demo ribbon and "nothing was sent" notes show only when not connected.
-  demo: !live,
+  // Demo "nothing was sent" notes show only when not connected.
+  demo: !live && !websiteOnly,
 };
 
 export const clinic = {
@@ -31,7 +40,11 @@ export const clinic = {
   tagline: 'Veterinary care for dogs, cats and small pets in Caniogan City',
   eyebrow: 'Veterinary clinic · Caniogan City',
   // The thin bar at the very top of every page. Leave empty ('') to hide it.
-  announcement: 'Book online anytime · See your pet’s records, vaccines and receipts in your account',
+  announcement: websiteOnly
+    ? 'Book online anytime · Call or message us for same-day visits'
+    : 'Book online anytime · See your pet’s records, vaccines and receipts in your account',
+  // Website only: where booking requests are sent. 'whatsapp' (uses the number below) or 'email'.
+  bookingChannel: 'whatsapp',
   // The home headline: first line in ink, second line in gold.
   headline: ['Calm, expert care', 'for every pet.'],
   // Put the clinic's own photo in /public and name it here, e.g. '/hero.jpg'.
@@ -39,7 +52,7 @@ export const clinic = {
   heroImage: '',
   heroImageAlt: 'A veterinarian and a pet owner with their dog and cat at the clinic',
   intro:
-    'Consultations, vaccinations, surgery, dentistry, laboratory tests and grooming, by a team of three veterinarians. Request a visit online and follow your pet’s visits, vaccines and receipts in your own portal.',
+    'Consultations, vaccinations, surgery, dentistry, laboratory tests and grooming, by a team of three veterinarians. Request a visit online' + (websiteOnly ? ' and we’ll confirm your time.' : ' and follow your pet’s visits, vaccines and receipts in your own portal.'),
   vetflowSlug: 'bayside-animal-clinic-test',
 
   address: {
@@ -75,13 +88,17 @@ export const clinic = {
     { title: 'Experienced vets', text: 'Three veterinarians, each with a focus', icon: 'stethoscope' },
     { title: 'In-house laboratory', text: 'Same-day blood test results', icon: 'flask' },
     { title: 'Gentle grooming', text: 'Calm handling, careful finish', icon: 'scissors' },
-    { title: 'Records online', text: 'Visits, vaccines and receipts', icon: 'shield' },
+    websiteOnly
+      ? { title: 'Book online', text: 'Request a visit any time of day', icon: 'calendar' }
+      : { title: 'Records online', text: 'Visits, vaccines and receipts', icon: 'shield' },
   ],
 
   highlights: [
     { title: 'Three veterinarians', text: 'General practice, surgery and dentistry, and care for cats and small pets.' },
     { title: 'In-house laboratory', text: 'Blood tests with same-day results, so treatment starts sooner.' },
-    { title: 'Your pet’s records online', text: 'See visits, vaccines, invoices and receipts in the pet owner portal.' },
+    websiteOnly
+      ? { title: 'Easy booking', text: 'Request a visit online and the front desk confirms your time.' }
+      : { title: 'Your pet’s records online', text: 'See visits, vaccines, invoices and receipts in the pet owner portal.' },
   ],
 
   about: {
@@ -92,7 +109,9 @@ export const clinic = {
     values: [
       { title: 'Clear explanations', text: 'You know what we found, what we recommend and what it costs before we start.' },
       { title: 'Gentle handling', text: 'Calm rooms, patient handling and separate waiting times for nervous pets.' },
-      { title: 'Records you can see', text: 'Vaccination dates, visit summaries and receipts are in your portal.' },
+      websiteOnly
+        ? { title: 'Records kept for you', text: 'Vaccination dates and visit notes are kept on file for every visit.' }
+        : { title: 'Records you can see', text: 'Vaccination dates, visit summaries and receipts are in your portal.' },
     ],
     facilities: ['Two consultation rooms', 'Surgery and recovery area', 'In-house laboratory', 'Ultrasound', 'Grooming room', 'Cat-only waiting area'],
   },
@@ -116,7 +135,11 @@ export const clinic = {
     { name: 'Dr. Shielo', initials: 'S', focus: 'Cats, rabbits and other small pets.', days: 'Mon to Thu' },
   ],
 
-  bookingSteps: [
+  bookingSteps: websiteOnly ? [
+    { title: 'Send a request', text: 'Choose the reason, a date and a preferred time, then send it to us on WhatsApp.' },
+    { title: 'We confirm the time', text: 'The front desk checks the vets’ schedule and replies to confirm or suggest another slot.' },
+    { title: 'See you at the clinic', text: 'Bring your pet’s past records if you have them. We’ll take care of the rest.' },
+  ] : [
     { title: 'Send a request', text: 'Choose the reason, a date and a preferred time, here or in your portal.' },
     { title: 'We confirm the time', text: 'The front desk checks the vets’ schedule and confirms or suggests another slot.' },
     { title: 'Follow it in your portal', text: 'See the booking, then your pet’s records, invoices and receipts after the visit.' },

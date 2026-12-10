@@ -21,7 +21,7 @@ export default function AccountBook() {
   useEffect(() => {
     Promise.all([
       supabase.from('pets').select('id, name, species').eq('customer_id', customerId).eq('is_active', true).order('name'),
-      supabase.from('appointment_types').select('id, name, description, duration_minutes, price').eq('clinic_id', clinic.id).eq('is_active', true).eq('online_booking', true).order('position'),
+      supabase.from('appointment_types').select('id, name, description, duration_minutes, price, is_online').eq('clinic_id', clinic.id).eq('is_active', true).eq('online_booking', true).order('position'),
     ]).then(([p, t]) => {
       setPets(p.data ?? []);
       setTypes(t.data ?? []);
@@ -102,6 +102,7 @@ export default function AccountBook() {
                 <input type="radio" name="type" value={t.id} checked={form.type === t.id} onChange={set('type')} />
                 <strong>{t.name}</strong>
                 <small>{t.duration_minutes} min{t.price != null ? ` · from ${peso(t.price)}` : ''}</small>
+                {t.is_online && <span className="op-online-tag">Video call · from home</span>}
               </label>
             ))}
           </div>

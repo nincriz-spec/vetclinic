@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom';
+import { site } from './content/clinic.js';
 import AccountAppointments from './account/AccountAppointments.jsx';
 import AccountBook from './account/AccountBook.jsx';
 import AccountHome from './account/AccountHome.jsx';
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="appointment" element={<Appointment />} />
         <Route path="contact" element={<Contact />} />
         <Route path="privacy" element={<Privacy />} />
+        {site.accounts && <>
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Login />} />
         <Route path="account/password" element={<AccountPassword />} />
@@ -42,6 +44,7 @@ export default function App() {
           <Route path="invoices/:invoiceId" element={<AccountInvoice />} />
           <Route path="invoices/:invoiceId/receipts/:receiptId" element={<AccountInvoice />} />
         </Route>
+        </>}
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

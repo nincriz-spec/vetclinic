@@ -95,3 +95,16 @@ It creates the keys, deploys the `send-push` function to Supabase and writes
 `npm run dev`. iPhones need iOS 16.4 or later and the site added to the Home
 Screen first. Without this setup, updates still pop up (with a chime) while
 the website is open.
+
+## Website-only clinics
+
+For a clinic that buys only the website (no VETFLOW), put this in `.env.local`
+(the Supabase lines are not needed):
+
+    VITE_SITE_MODE=website
+
+Client login, accounts and the "in your pocket" section are hidden, and the
+booking form opens WhatsApp (or email) with the request written out for the
+clinic. Choose WhatsApp or email with `bookingChannel` in
+`src/content/clinic.js`. To upgrade the clinic to VETFLOW Complete later,
+remove that line and add the VETFLOW connection values.

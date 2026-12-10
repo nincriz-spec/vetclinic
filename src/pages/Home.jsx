@@ -3,7 +3,7 @@ import { AppShowcase, CallToAction, MapEmbed, ServiceList, Steps, usePageTitle, 
 import BookingBar from '../components/BookingBar.jsx';
 import HeroScene from '../components/HeroScene.jsx';
 import Icon from '../components/Icon.jsx';
-import { clinic } from '../content/clinic.js';
+import { clinic, site } from '../content/clinic.js';
 import { openStatus } from '../utils/hours.js';
 
 export default function Home() {
@@ -46,11 +46,11 @@ export default function Home() {
               </Link>
               <a className="btn btn-outline btn-pill btn-lg" href={`tel:${clinic.phoneHref}`}><Icon name="phone" size={18} />{clinic.phone}</a>
             </div>
-            <Link className="client-line" to="/login">
+            {site.accounts && <Link className="client-line" to="/login">
               <Icon name="user" size={18} />
               <span>Already a client? <strong>Log in to your account</strong></span>
               <Icon name="chevron" size={16} />
-            </Link>
+            </Link>}
             <BookingBar />
           </div>
         </div>
@@ -109,7 +109,7 @@ export default function Home() {
         </div>
       </section>
 
-      <AppShowcase />
+      {site.accounts && <AppShowcase />}
 
       <section className="section alt">
         <div className="container">

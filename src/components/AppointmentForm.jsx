@@ -103,6 +103,27 @@ export default function AppointmentForm() {
       }
       setBusy(false);
     }
+    if (site.formMode === 'message') {
+      // Website only: open WhatsApp (or the email app) with the request written out for the clinic.
+      const when = parseIso(form.date).toLocaleDateString('en-PH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      const text = [
+        `Appointment request – ${clinic.name}`,
+        `Pet: ${form.petName.trim()} (${[form.species, form.breed.trim()].filter(Boolean).join(', ')})`,
+        `Service: ${form.reason}`,
+        `Preferred: ${when}, ${formatTime(form.time)}`,
+        `Owner: ${form.ownerName.trim()}`,
+        `Mobile: ${form.phone.trim()}${form.email.trim() ? ` · Email: ${form.email.trim()}` : ''}`,
+        `${form.returning === 'returning' ? 'Returning client' : 'New client'}`,
+        form.notes.trim() && `Notes: ${form.notes.trim()}`,
+      ].filter(Boolean).join('\n');
+      const useWhatsApp = clinic.bookingChannel !== 'email' && clinic.whatsapp;
+      const url = useWhatsApp
+        ? `https://wa.me/${clinic.whatsapp}?text=${encodeURIComponent(text)}`
+        : `mailto:${clinic.email}?subject=${encodeURIComponent(`Appointment request: ${form.petName.trim()}`)}&body=${encodeURIComponent(text)}`;
+      if (useWhatsApp) window.open(url, '_blank', 'noopener'); else window.location.href = url;
+      setSent({ ...form, via: useWhatsApp ? 'whatsapp' : 'email', url });
+      return;
+    }
     setSent({ ...form });
   }
 
@@ -116,6 +137,12 @@ export default function AppointmentForm() {
           Thank you, {sent.ownerName.split(' ')[0]}. {clinic.shortName}’s front desk will confirm <strong>{sent.petName}</strong>’s{' '}
           {sent.reason.toLowerCase()} for <strong>{when}, {formatTime(sent.time)}</strong> by text or call on {sent.phone}.
         </p>
+        {sent.via && (
+          <p className="muted small">
+            {sent.via === 'whatsapp' ? 'WhatsApp opened with your request. Press send there to reach the clinic.' : 'Your email app opened with your request. Press send there to reach the clinic.'}{' '}
+            Didn’t open? <a className="text-link" href={sent.url} target={sent.via === 'whatsapp' ? '_blank' : undefined} rel="noopener noreferrer">Try again</a> or call {clinic.phone}.
+          </p>
+        )}
         {site.formMode === 'vetflow' && (
           <p className="muted small">Want to follow your bookings and your pet’s records online? <Link className="text-link" to="/register">Create a free account</Link>.</p>
         )}
@@ -194,7 +221,9 @@ export default function AppointmentForm() {
 
       {sendError && <p className="field-err send-err" role="alert">{sendError}</p>}
       <div className="form-foot">
-        <button className="btn btn-primary btn-lg" disabled={busy}>{busy ? 'Sending…' : 'Send request'}</button>
+        <button className="btn btn-primary btn-lg" disabled={busy}>
+          {busy ? 'Sending…' : site.formMode === 'message' ? (clinic.bookingChannel !== 'email' && clinic.whatsapp ? 'Send request on WhatsApp' : 'Send request by email') : 'Send request'}
+        </button>
         <span className="muted small">The front desk confirms your time, usually within the day.</span>
       </div>
     </form>

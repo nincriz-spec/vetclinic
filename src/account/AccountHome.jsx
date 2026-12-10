@@ -20,7 +20,7 @@ export default function AccountHome() {
     const today = todayIn();
     const [p, a, n, m, d, inv, vx, fu] = await Promise.all([
       supabase.from('pets').select('*').eq('customer_id', customerId).eq('is_active', true).order('name'),
-      supabase.from('appointments').select('id, pet_id, status, start_at, requested_date, requested_time, clinic_message, pets(name), appointment_types(name), vet:profiles(full_name)')
+      supabase.from('appointments').select('id, pet_id, status, start_at, requested_date, requested_time, clinic_message, video_link, pets(name), appointment_types(name, is_online), vet:profiles(full_name)')
         .eq('customer_id', customerId).in('status', ['requested', 'confirmed']).order('start_at', { ascending: true, nullsFirst: false }),
       supabase.from('notifications').select('*').eq('clinic_id', clinic.id).order('created_at', { ascending: false }).limit(8),
       supabase.from('pet_medications').select('*, pets!inner(name, customer_id)').eq('pets.customer_id', customerId).eq('is_active', true),
@@ -116,6 +116,12 @@ export default function AccountHome() {
               <div><strong>{next.appointment_types?.name ?? 'Visit'}</strong><small>{[next.pets?.name, next.vet?.full_name].filter(Boolean).join(' · ')}</small><small className="care-when">{whenLabel(next.start_at)}</small></div>
               <span className="op-pill good">Confirmed</span>
             </Link>
+          )}
+          {next?.video_link && (
+            <a className="video-join wide" href={next.video_link} target="_blank" rel="noopener noreferrer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2" /><path d="M16 10l5-3v10l-5-3z" /></svg>
+              Join {next.pets?.name}’s video call
+            </a>
           )}
           {waiting.map((a) => (
             <div key={a.id} className="care-row">
