@@ -192,13 +192,16 @@ export default function AccountPetDetail() {
           </section>
 
           <section className="op-section">
-            <h2>Vaccinations and deworming</h2>
+            <div className="vax-head">
+              <h2>Vaccinations and deworming</h2>
+              {vaccines.length > 0 && <Link to={`/account/pets/${pet.id}/vaccines`} className="op-btn op-btn-sm vax-dl"><Icon name="file" size={16} />Vaccination record</Link>}
+            </div>
             {vaccines.length === 0 ? <p className="op-muted">None recorded yet.</p> : (
               <ul className="op-conds">
                 {vaccines.map((v) => (
                   <li key={v.id}>
                     <div><strong>{v.vaccine}</strong> <span className="op-pill neutral">{VACCINE_KIND[v.kind]}</span></div>
-                    <small>Given {longDay(v.given_on)}{v.next_due ? ` · next due ${longDay(v.next_due)}` : ''}</small>
+                    <small>Given <Link className="vax-date" to={`/account/pets/${pet.id}/vaccines/${v.id}`} title="Open the vaccination certificate">{longDay(v.given_on)}</Link>{v.next_due ? ` · next due ${longDay(v.next_due)}` : ''}</small>
                   </li>
                 ))}
               </ul>

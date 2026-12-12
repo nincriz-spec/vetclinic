@@ -2,3 +2,8 @@ node_modules
 dist
 .env.local
 .backups/
+.env.local
+*.zip
+.backups/
+.push-keys
+push-setup.sql

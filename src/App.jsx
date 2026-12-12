@@ -8,6 +8,7 @@ import AccountLayout from './account/AccountLayout.jsx';
 import AccountPassword from './account/AccountPassword.jsx';
 import AccountPetDetail from './account/AccountPetDetail.jsx';
 import AccountPets from './account/AccountPets.jsx';
+import AccountVaccineRecord from './account/AccountVaccineRecord.jsx';
 import Layout from './components/Layout.jsx';
 import About from './pages/About.jsx';
 import Appointment from './pages/Appointment.jsx';
@@ -38,6 +39,8 @@ export default function App() {
           <Route index element={<AccountHome />} />
           <Route path="pets" element={<AccountPets />} />
           <Route path="pets/:petId" element={<AccountPetDetail />} />
+          <Route path="pets/:petId/vaccines" element={<AccountVaccineRecord />} />
+          <Route path="pets/:petId/vaccines/:vaccId" element={<AccountVaccineRecord />} />
           <Route path="book" element={<AccountBook />} />
           <Route path="appointments" element={<AccountAppointments />} />
           <Route path="invoices" element={<AccountInvoices />} />

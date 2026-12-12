@@ -51,6 +51,25 @@ export function ServiceList({ limit }) {
   );
 }
 
+/** Home page: services as a price list, one row each. */
+export function ServiceIndex({ limit }) {
+  const list = limit ? clinic.services.slice(0, limit) : clinic.services;
+  return (
+    <ul className="svc-index">
+      {list.map((s) => (
+        <li key={s.name} className="svc-row">
+          <h3>{s.name}</h3>
+          <p>{s.text}</p>
+          <span className="svc-price">{s.price != null ? `from ${peso(s.price)}` : ''}</span>
+          {s.bookable !== false
+            ? <Link className="svc-book" to={`/appointment?reason=${encodeURIComponent(s.name)}`} aria-label={`Book ${s.name}`}>Book</Link>
+            : <span />}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function VetCards() {
   return (
     <div className="vets">
