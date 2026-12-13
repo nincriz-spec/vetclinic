@@ -57,14 +57,14 @@ if ! $SB projects list >/dev/null 2>&1; then
 fi
 
 echo "Saving secrets…"
-$SB secrets set --project-ref "$REF" \
+$SB secrets set --yes --project-ref "$REF" \
   "VAPID_PUBLIC_KEY=$VAPID_PUBLIC_KEY" "VAPID_PRIVATE_KEY=$VAPID_PRIVATE_KEY" \
   "VAPID_SUBJECT=mailto:$EMAIL" "PUSH_HOOK_SECRET=$PUSH_HOOK_SECRET" >/dev/null
 green "Secrets saved."
 
 echo "Deploying the send-push function…"
-if ! $SB functions deploy send-push --project-ref "$REF" --no-verify-jwt --use-api; then
-  $SB functions deploy send-push --project-ref "$REF" --no-verify-jwt
+if ! $SB functions deploy send-push --yes --project-ref "$REF" --no-verify-jwt --use-api; then
+  $SB functions deploy send-push --yes --project-ref "$REF" --no-verify-jwt
 fi
 green "send-push is live."
 
