@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { Spinner as Loading } from './AccountLayout.jsx';
+import { SleepingPet } from '../components/Delights.jsx';
 import Modal from '../components/Modal.jsx';
 import { supabase } from '../lib/supabase.js';
 import { APPT_STATUS, dateIn, dayLabel, hhmmLabel, timeLabel } from '../utils/booking.js';
@@ -65,7 +66,7 @@ export default function AccountAppointments() {
 
       <section className="op-section">
         <h2>Upcoming</h2>
-        {upcoming.length === 0 ? <p className="op-muted">Nothing booked. <Link to={`/account/book`}>Request a visit</Link></p>
+        {upcoming.length === 0 ? <SleepingPet title="No appointments yet" action={<Link className="op-btn op-btn-sm" to="/account/book">Book a visit</Link>}>Your pets are napping. Book their next visit when you’re ready.</SleepingPet>
           : <ul className="op-appts">{upcoming.map((a) => <Item key={a.id} a={a} canCancel />)}</ul>}
       </section>
 

@@ -3,6 +3,7 @@ import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { ClinicInvoiceDoc, ClinicReceiptDoc, docDate, loadClinicInvoice, METHODS, PAY_STATUS, peso } from '../components/ClinicBillingDocs.jsx';
 import { supabase } from '../lib/supabase.js';
 import { Spinner } from './AccountLayout.jsx';
+import { SleepingPet } from '../components/Delights.jsx';
 
 const TONE = { unpaid: 'neutral', partial: 'warn', paid: 'good', overdue: 'bad', void: 'muted' };
 
@@ -24,7 +25,7 @@ export function AccountInvoices() {
     <div className="op-page">
       <h1 className="op-title">Invoices and receipts</h1>
       {owed > 0 && <p className="op-note"><strong>Balance to pay: {peso(owed)}</strong>. Pay at the clinic, or use the details printed on your invoice.</p>}
-      {rows.length === 0 ? <p className="op-muted">Your invoices from the clinic appear here.</p> : (
+      {rows.length === 0 ? <SleepingPet species="dog" title="No invoices yet">Invoices and receipts from the clinic appear here after each visit.</SleepingPet> : (
         <ul className="op-appts">
           {rows.map((r) => (
             <li key={r.id}>

@@ -10,6 +10,7 @@ import { useAuth } from './AuthContext.jsx';
 import { supabase } from '../lib/supabase.js';
 import { ageLabel, APPT_STATUS, dayLabel, hhmmLabel, SPECIES_LABEL, todayIn, whenLabel } from '../utils/booking.js';
 import { dueIn, greeting, peso } from '../utils/format.js';
+import { BirthdayBanner, GreetingPet } from '../components/Delights.jsx';
 
 export default function AccountHome() {
   const { clinic, customerId } = useOutletContext();
@@ -77,13 +78,15 @@ export default function AccountHome() {
       <header className="home-hello">
         <div>
           <span className="home-greet">{greeting()},</span>
-          <h1>{firstName || 'there'} <span className="home-wave" aria-hidden="true">👋</span></h1>
+          <h1>{firstName || 'there'} <GreetingPet /></h1>
           <p>A happier, healthier day for your pets!</p>
         </div>
         <a href="#updates" className="home-bell" aria-label={`Updates${unread ? `, ${unread} new` : ''}`}>
           <Icon name="bell" size={22} />{unread > 0 && <span className="home-bell-dot">{unread}</span>}
         </a>
       </header>
+
+      <BirthdayBanner pets={data.pets} />
 
       <section className="home-banner">
         <div className="home-banner-text">

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useOutletContext, useParams, useSearchParams } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
-import PetAvatar, { petTone } from '../components/PetAvatar.jsx';
 import { petChips } from './AccountPets.jsx';
 import { dueIn } from '../utils/format.js';
 import { Spinner as Loading } from './AccountLayout.jsx';
+import { SleepingPet, VaccineStamps, WeightChart } from '../components/Delights.jsx';
 import PetForm from '../components/PetForm.jsx';
+import PetIdCard from '../components/PetIdCard.jsx';
 import TodayMedicines from './TodayMedicines.jsx';
 import { supabase } from '../lib/supabase.js';
 import { ageLabel, APPT_STATUS, dateIn, dayLabel, SPECIES_LABEL, timeLabel, todayIn } from '../utils/booking.js';
@@ -29,7 +30,7 @@ export default function AccountPetDetail() {
   const today = todayIn();
 
   const load = useCallback(async () => {
-    const [p, c, m, d, a, cs, vx, lb] = await Promise.all([
+    const [p, c, m, d, a, cs, vx, lb, ow] = await Promise.all([
       supabase.from('pets').select('*').eq('id', petId).eq('customer_id', customerId).maybeSingle(),
       supabase.from('pet_conditions').select('*').eq('pet_id', petId).order('status').order('created_at', { ascending: false }),
       supabase.from('pet_medications').select('*, prescriber:profiles(full_name)').eq('pet_id', petId).order('created_at', { ascending: false }),
@@ -39,14 +40,15 @@ export default function AccountPetDetail() {
       supabase.from('consultations').select('*, vet:profiles!consultations_vet_id_fkey(full_name)').eq('pet_id', petId).order('visit_date', { ascending: false }),
       supabase.from('vaccinations').select('*').eq('pet_id', petId).order('given_on', { ascending: false }),
       supabase.from('lab_results').select('*').eq('pet_id', petId).order('taken_on', { ascending: false }),
+      supabase.from('customers').select('full_name, phone').eq('id', customerId).maybeSingle(),
     ]);
     setData({ pet: p.data, conditions: c.data ?? [], meds: m.data ?? [], doses: d.data ?? [], visits: a.data ?? [],
-      consults: cs.data ?? [], vaccines: vx.data ?? [], labs: lb.data ?? [] });
+      consults: cs.data ?? [], vaccines: vx.data ?? [], labs: lb.data ?? [], owner: ow.data });
   }, [petId, customerId, today]);
   useEffect(() => { load(); }, [load]);
 
   if (!data) return <Loading />;
-  const { pet, conditions, meds, doses, visits, consults, vaccines, labs } = data;
+  const { pet, conditions, meds, doses, visits, consults, vaccines, labs, owner } = data;
   const dueSoon = vaccines.filter((v) => v.next_due && !vaccines.some((w) => w.vaccine === v.vaccine && w.given_on > v.given_on));
   if (!pet) return <div className="op-page"><h1 className="op-title">Pet not found</h1><Link to={`/account/pets`}>Back to my pets</Link></div>;
 
@@ -101,15 +103,7 @@ export default function AccountPetDetail() {
             onCancel={() => setEditing(false)} onSaved={() => { setEditing(false); load(); }} />
         </section>
       ) : (
-        <section className="pet-hero pet-hero-row" style={{ '--pet-tone': petTone(pet.name) }}>
-          <div className="pet-hero-art"><PetAvatar pet={pet} size={130} /></div>
-          <div className="pet-hero-body">
-            <h2>{pet.name}</h2>
-            <p>{[pet.breed, SPECIES_LABEL[pet.species]].filter(Boolean).join(' · ')}</p>
-            <div className="pet-chips">{petChips(pet).map((c) => <span key={c.text} className="pet-chip">{c.icon}{c.text}</span>)}</div>
-          </div>
-          <span className="pet-hero-heart" aria-hidden="true">♥</span>
-        </section>
+        <PetIdCard pet={pet} owner={owner} />
       )}
       {pet.allergies && <p className="op-alert">Allergies: {pet.allergies}</p>}
 
@@ -151,6 +145,8 @@ export default function AccountPetDetail() {
               );
             })}
           </section>
+
+          <WeightChart consults={consults} pet={pet} />
 
           <TodayMedicines meds={meds} doses={doses} today={today} slug={clinic.slug} showPet={false} onChange={load} />
 
@@ -196,16 +192,9 @@ export default function AccountPetDetail() {
               <h2>Vaccinations and deworming</h2>
               {vaccines.length > 0 && <Link to={`/account/pets/${pet.id}/vaccines`} className="op-btn op-btn-sm vax-dl"><Icon name="file" size={16} />Vaccination record</Link>}
             </div>
-            {vaccines.length === 0 ? <p className="op-muted">None recorded yet.</p> : (
-              <ul className="op-conds">
-                {vaccines.map((v) => (
-                  <li key={v.id}>
-                    <div><strong>{v.vaccine}</strong> <span className="op-pill neutral">{VACCINE_KIND[v.kind]}</span></div>
-                    <small>Given <Link className="vax-date" to={`/account/pets/${pet.id}/vaccines/${v.id}`} title="Open the vaccination certificate">{longDay(v.given_on)}</Link>{v.next_due ? ` · next due ${longDay(v.next_due)}` : ''}</small>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {vaccines.length === 0
+              ? <SleepingPet species={pet.species === 'dog' ? 'dog' : 'cat'} title="No vaccinations yet">{pet.name} is waiting for a first jab. Vaccines from {clinic.name} appear here as stamps.</SleepingPet>
+              : <VaccineStamps vaccines={vaccines} petId={pet.id} kindLabel={VACCINE_KIND} />}
           </section>
 
           {labs.length > 0 && (

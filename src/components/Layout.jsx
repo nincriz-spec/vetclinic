@@ -5,6 +5,8 @@ import { clinic, site } from '../content/clinic.js';
 import { openStatus, rangeLabel } from '../utils/hours.js';
 import Icon from './Icon.jsx';
 import LiveAlerts from './LiveAlerts.jsx';
+import ScrollDog from './ScrollDog.jsx';
+import HeaderCat from './HeaderCat.jsx';
 import { useScrollEffects } from './motion.js';
 
 const NAV = [
@@ -104,9 +106,11 @@ export default function Layout() {
             </div>
           </nav>
         </div>
+        <HeaderCat />
       </header>
 
       <main id="main"><Outlet /></main>
+      <ScrollWalker />
 
       <footer className="footer">
         <div className="container footer-grid">
@@ -145,4 +149,17 @@ export default function Layout() {
       <LiveAlerts />
     </>
   );
+}
+
+/** The dog walks one page, the cat the next, taking turns as people browse. */
+function ScrollWalker() {
+  const { pathname } = useLocation();
+  const [kind, setKind] = useState('dog');
+  useEffect(() => {
+    let n = 0;
+    try { n = Number(sessionStorage.getItem('walker') || 0) + 1; sessionStorage.setItem('walker', String(n)); } catch { n += 1; }
+    setKind(n % 2 ? 'dog' : 'cat');
+  }, [pathname]);
+  if (pathname.startsWith('/account')) return null;
+  return <ScrollDog key={kind} kind={kind} />;
 }

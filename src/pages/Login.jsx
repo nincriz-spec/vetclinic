@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import LoginBird from '../components/LoginBird.jsx';
+import WelcomeParty from '../components/WelcomeParty.jsx';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../account/AuthContext.jsx';
 import { usePageTitle } from '../components/blocks.jsx';
@@ -24,9 +26,33 @@ export default function Login() {
   const [errors, setErrors] = useState({});
   const [done, setDone] = useState('');
   const [busy, setBusy] = useState(false);
+  const [bird, setBird] = useState({ mood: 'idle', y: 40, x: 0 });
+  // True while the parrot's goodbye plays after a successful login, so the page doesn't jump away early.
+  const [leaving, setLeaving] = useState(false);
+  // 'in' when the new account is signed in straight away, 'email' when it needs the email link first.
+  const [welcome, setWelcome] = useState('');
+  const cardRef = useRef(null);
+  // The parrot flies to whichever field has focus, and covers its eyes for passwords.
+  function onFocusIn(e) {
+    const el = e.target;
+    if (!(el instanceof HTMLInputElement) || el.type === 'checkbox' || !cardRef.current) return;
+    const y = el.getBoundingClientRect().top - cardRef.current.getBoundingClientRect().top + el.offsetHeight / 2;
+    setBird({ mood: el.type === 'password' ? 'shy' : 'peek', y, x: 0 });
+  }
+  // Where the parrot lands when it falls: lying on the right end of the Log in button.
+  function onButton() {
+    const card = cardRef.current;
+    const btn = card?.querySelector('.login-form button[type="submit"], .login-form .btn-primary');
+    if (!card || !btn) return { y: 40, x: 0 };
+    const c = card.getBoundingClientRect(), r = btn.getBoundingClientRect();
+    return { y: r.top - c.top - 6, x: -Math.min(90, r.width / 4) };
+  }
+  function onFocusOut(e) {
+    if (cardRef.current && !cardRef.current.contains(e.relatedTarget)) setBird((b) => (b.mood === 'ko' || b.mood === 'happy' ? b : { ...b, mood: 'idle' }));
+  }
   usePageTitle(mode === 'login' ? 'Client login' : mode === 'register' ? 'Create an account' : 'Reset your password');
 
-  if (live && user) return <Navigate to={location.state?.from ?? '/account'} replace />;
+  if (live && user && !leaving) return <Navigate to={location.state?.from ?? '/account'} replace />;
 
   const set = (k) => (e) => {
     setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
@@ -63,17 +89,28 @@ export default function Login() {
       return;
     }
     if (mode === 'login') {
+      setBird((b) => ({ ...b, mood: 'busy' }));
+      setLeaving(true);
       const { error } = await signIn(email, form.password);
+      if (error) setLeaving(false);
       setBusy(false);
+      setBird((b) => (error ? { mood: 'ko', ...onButton() } : { ...b, mood: 'happy' }));
       if (error) setErrors({ form: error.message === 'Invalid login credentials' ? 'That email and password don’t match an account.' : error.message });
-      else navigate(location.state?.from ?? '/account', { replace: true });
+      else setTimeout(() => navigate(location.state?.from ?? '/account', { replace: true }), 1700);
       return;
     }
     const { data, error } = await signUp(email, form.password, { full_name: form.name.trim(), phone: form.phone.trim(), consent_clinic: site.clinicSlug });
     setBusy(false);
     if (error) { setErrors({ form: error.message }); return; }
-    if (data.session) navigate('/account', { replace: true });
-    else setDone('register');
+    setBird((b) => ({ ...b, mood: 'happy' }));
+    if (data.session) { setLeaving(true); setWelcome('in'); }
+    else { setDone('register'); setWelcome('email'); }
+  }
+
+  function closeWelcome() {
+    const signedIn = welcome === 'in';
+    setWelcome('');
+    if (signedIn) navigate('/account', { replace: true });
   }
 
   const field = (k) => ({ id: `lg-${k}`, 'aria-invalid': errors[k] ? 'true' : undefined, 'aria-describedby': errors[k] ? `lg-${k}-err` : undefined });
@@ -89,6 +126,15 @@ export default function Login() {
 
   return (
     <section className="section login-section">
+      {welcome && (
+        <WelcomeParty name={form.name.trim().split(' ')[0] || 'friend'} clinicName={clinic.name} onClose={closeWelcome}
+          actions={welcome === 'in' && <button type="button" className="op-btn" onClick={closeWelcome}>Go to my account</button>}>
+          <p>Your account with {clinic.name} is ready.</p>
+          {welcome === 'email'
+            ? <p>One last step: open the link we sent to <strong>{form.email.trim()}</strong> to activate it, then log in.</p>
+            : <p>You can now add your pets, see their records and book visits.</p>}
+        </WelcomeParty>
+      )}
       <div className="container login-grid">
         <aside className="login-aside">
           <span className="pill-eyebrow"><Icon name="paw" size={14} />Client account</span>
@@ -99,7 +145,8 @@ export default function Login() {
           </ul>
         </aside>
 
-        <div className="form-card login-card">
+        <div className="form-card login-card" ref={cardRef} onFocus={onFocusIn} onBlur={onFocusOut}>
+          <LoginBird mood={bird.mood} y={bird.y} x={bird.x} />
           {mode !== 'forgot' && (
             <div className="seg" role="tablist" aria-label="Account">
               <button type="button" role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'on' : ''} onClick={() => switchTo('login')}>Log in</button>

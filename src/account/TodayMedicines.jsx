@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase.js';
 import { doseTimeLabel, dosesForDay, nowHHMM } from '../utils/health.js';
 import Icon from '../components/Icon.jsx';
+import { FoodBowl } from '../components/Delights.jsx';
 
 /**
  * Pet owner's medicine reminder list for today: tick each dose as given.
@@ -52,6 +53,7 @@ export default function TodayMedicines({ meds, doses, today, slug, showPet = tru
           );
         })}
       </ul>
+      {left === 0 && <FoodBowl />}
       {error && <p className="form-error" role="alert">{error}</p>}
     </section>
   );

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
+import Celebration from '../components/Celebration.jsx';
 import { Spinner as Loading } from './AccountLayout.jsx';
 import { supabase } from '../lib/supabase.js';
 import { dayLabel, hhmmLabel, TIME_SLOTS, todayIn } from '../utils/booking.js';
@@ -15,6 +16,7 @@ export default function AccountBook() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(null);
+  const [party, setParty] = useState(false);
   const today = todayIn();
   const last = todayIn('Asia/Manila', 90);
 
@@ -57,6 +59,7 @@ export default function AccountBook() {
     setBusy(false);
     if (err) { setError(err.message); return; }
     setSent({ ...form });
+    setParty(true);
   }
 
   if (sent) {
@@ -73,6 +76,15 @@ export default function AccountBook() {
             <button type="button" className="op-btn op-btn-light" onClick={() => { setSent(null); setForm({ ...form, date: '', time: '', notes: '' }); }}>Book another</button>
           </div>
         </section>
+        {party && (
+          <Celebration
+            title="Yay! Request sent 🐾" species={pet?.species} count={50} waves={2}
+            onClose={() => setParty(false)}
+            actions={<Link className="op-btn" to="/account/appointments">See my appointments</Link>}
+          >
+            <p>{clinic.name} will confirm <strong>{pet?.name}</strong>’s {type?.name.toLowerCase()} for <strong>{dayLabel(sent.date)}, {hhmmLabel(sent.time)}</strong>. You’ll get a notification when it’s confirmed.</p>
+          </Celebration>
+        )}
       </div>
     );
   }

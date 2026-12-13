@@ -4,7 +4,7 @@ export function peso(amount) {
 
 export function greeting(date = new Date()) {
   const h = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Manila' }).format(date));
-  return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  return h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 }
 
 /** "Today", "in 3 days", "2 days overdue" for a YYYY-MM-DD date, with a tone for its chip. */

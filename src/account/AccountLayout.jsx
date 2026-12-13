@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
+import HamsterLoader from '../components/HamsterLoader.jsx';
+import ScrollBunny from '../components/ScrollBunny.jsx';
+import { PullToRefresh } from '../components/Delights.jsx';
+import ConfirmedWatcher from './ConfirmedWatcher.jsx';
+import TapPaws from '../components/TapPaws.jsx';
 import { clinic as content, site } from '../content/clinic.js';
 import { supabase } from '../lib/supabase.js';
 import { useAuth } from './AuthContext.jsx';
 
-export function Spinner() {
-  return <div className="op-loading" role="status"><span /><span className="sr-only">Loading…</span></div>;
+export function Spinner({ label = 'Loading…' }) {
+  return <HamsterLoader label={label} />;
 }
 
 /**
@@ -93,6 +98,10 @@ export default function AccountLayout() {
       </div>
 
       <div className="container op-main">
+        {customerId && <ConfirmedWatcher customerId={customerId} />}
+        {customerId && <TapPaws />}
+        {customerId && <ScrollBunny />}
+        {customerId && <PullToRefresh />}
         {customerId ? <Outlet context={{ clinic, customerId }} /> : (
           <form className="op-card op-join" onSubmit={join}>
             <h1 className="op-title">Welcome to {content.name}</h1>

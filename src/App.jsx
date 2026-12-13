@@ -1,24 +1,43 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { site } from './content/clinic.js';
-import AccountAppointments from './account/AccountAppointments.jsx';
-import AccountBook from './account/AccountBook.jsx';
-import AccountHome from './account/AccountHome.jsx';
-import { AccountInvoice, AccountInvoices } from './account/AccountInvoices.jsx';
-import AccountLayout from './account/AccountLayout.jsx';
-import AccountPassword from './account/AccountPassword.jsx';
-import AccountPetDetail from './account/AccountPetDetail.jsx';
-import AccountPets from './account/AccountPets.jsx';
-import AccountVaccineRecord from './account/AccountVaccineRecord.jsx';
 import Layout from './components/Layout.jsx';
 import About from './pages/About.jsx';
 import Appointment from './pages/Appointment.jsx';
 import Contact from './pages/Contact.jsx';
 import Home from './pages/Home.jsx';
-import Login from './pages/Login.jsx';
 import NotFound from './pages/NotFound.jsx';
 import Privacy from './pages/Privacy.jsx';
 import Services from './pages/Services.jsx';
 import Veterinarians from './pages/Veterinarians.jsx';
+import HamsterLoader from './components/HamsterLoader.jsx';
+
+// If the website was updated while this page was open, the old page pieces are gone:
+// reload once to fetch the new ones instead of showing an error.
+function lazyPage(load) {
+  return lazy(() => load().then((m) => { try { sessionStorage.removeItem('chunk-reload'); } catch { /* ignore */ } return m; }).catch((err) => {
+    let tried = false;
+    try { tried = sessionStorage.getItem('chunk-reload') === '1'; sessionStorage.setItem('chunk-reload', '1'); } catch { /* ignore */ }
+    if (!tried) { window.location.reload(); return new Promise(() => {}); }
+    throw err;
+  }));
+}
+
+// The login and client-account pages load only when someone goes there,
+// so the public pages open faster on mobile data.
+const Login = lazyPage(() => import('./pages/Login.jsx'));
+const AccountLayout = lazyPage(() => import('./account/AccountLayout.jsx'));
+const AccountHome = lazyPage(() => import('./account/AccountHome.jsx'));
+const AccountPets = lazyPage(() => import('./account/AccountPets.jsx'));
+const AccountPetDetail = lazyPage(() => import('./account/AccountPetDetail.jsx'));
+const AccountVaccineRecord = lazyPage(() => import('./account/AccountVaccineRecord.jsx'));
+const AccountBook = lazyPage(() => import('./account/AccountBook.jsx'));
+const AccountAppointments = lazyPage(() => import('./account/AccountAppointments.jsx'));
+const AccountPassword = lazyPage(() => import('./account/AccountPassword.jsx'));
+const AccountInvoices = lazyPage(() => import('./account/AccountInvoices.jsx').then((m) => ({ default: m.AccountInvoices })));
+const AccountInvoice = lazyPage(() => import('./account/AccountInvoices.jsx').then((m) => ({ default: m.AccountInvoice })));
+
+const wait = (el) => <Suspense fallback={<HamsterLoader />}>{el}</Suspense>;
 
 export default function App() {
   return (
@@ -32,20 +51,20 @@ export default function App() {
         <Route path="contact" element={<Contact />} />
         <Route path="privacy" element={<Privacy />} />
         {site.accounts && <>
-        <Route path="login" element={<Login />} />
-        <Route path="register" element={<Login />} />
-        <Route path="account/password" element={<AccountPassword />} />
-        <Route path="account" element={<AccountLayout />}>
-          <Route index element={<AccountHome />} />
-          <Route path="pets" element={<AccountPets />} />
-          <Route path="pets/:petId" element={<AccountPetDetail />} />
-          <Route path="pets/:petId/vaccines" element={<AccountVaccineRecord />} />
-          <Route path="pets/:petId/vaccines/:vaccId" element={<AccountVaccineRecord />} />
-          <Route path="book" element={<AccountBook />} />
-          <Route path="appointments" element={<AccountAppointments />} />
-          <Route path="invoices" element={<AccountInvoices />} />
-          <Route path="invoices/:invoiceId" element={<AccountInvoice />} />
-          <Route path="invoices/:invoiceId/receipts/:receiptId" element={<AccountInvoice />} />
+        <Route path="login" element={wait(<Login />)} />
+        <Route path="register" element={wait(<Login />)} />
+        <Route path="account/password" element={wait(<AccountPassword />)} />
+        <Route path="account" element={wait(<AccountLayout />)}>
+          <Route index element={wait(<AccountHome />)} />
+          <Route path="pets" element={wait(<AccountPets />)} />
+          <Route path="pets/:petId" element={wait(<AccountPetDetail />)} />
+          <Route path="pets/:petId/vaccines" element={wait(<AccountVaccineRecord />)} />
+          <Route path="pets/:petId/vaccines/:vaccId" element={wait(<AccountVaccineRecord />)} />
+          <Route path="book" element={wait(<AccountBook />)} />
+          <Route path="appointments" element={wait(<AccountAppointments />)} />
+          <Route path="invoices" element={wait(<AccountInvoices />)} />
+          <Route path="invoices/:invoiceId" element={wait(<AccountInvoice />)} />
+          <Route path="invoices/:invoiceId/receipts/:receiptId" element={wait(<AccountInvoice />)} />
         </Route>
         </>}
         <Route path="*" element={<NotFound />} />

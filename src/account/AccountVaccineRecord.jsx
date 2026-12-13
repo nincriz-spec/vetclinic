@@ -35,6 +35,17 @@ export default function AccountVaccineRecord() {
   const rows = vaccId ? (one ? [one] : []) : d.rows;
   if (!pet) return <div className="op-page"><h1 className="op-title">Pet not found</h1><Link to="/account/pets">Back to my pets</Link></div>;
 
+  // A plain-text summary for sharing to Messenger, WhatsApp, Viber or SMS.
+  const shareText = [
+    `${pet.name}'s ${one ? 'vaccination certificate' : 'vaccination record'} from ${header?.name ?? 'the clinic'}:`,
+    ...rows.map((r) => `• ${r.vaccine}, given ${day(r.given_on)}${r.vet_name ? ` by ${doctor(r.vet_name)}${r.vet_license ? ` (PRC ${r.vet_license})` : ''}` : ''}${r.next_due ? `, next due ${day(r.next_due)}` : ''}`),
+    header?.phone ? `Clinic: ${header.phone}` : '',
+  ].filter(Boolean).join('\n');
+  const canShare = typeof navigator !== 'undefined' && !!navigator.share;
+  async function shareIt() {
+    try { await navigator.share({ title: `${pet.name}'s vaccinations`, text: shareText }); } catch { /* closed the share sheet */ }
+  }
+
   const sex = pet.sex === 'female' ? 'Female' : pet.sex === 'male' ? 'Male' : null;
   const facts = [
     ['Pet', pet.name],
@@ -50,7 +61,11 @@ export default function AccountVaccineRecord() {
     <div className="op-page">
       <div className="op-section-head no-print">
         <Link to={vaccId ? `/account/pets/${pet.id}/vaccines` : `/account/pets/${pet.id}?tab=health`} className="op-back">← {vaccId ? 'All vaccinations' : pet.name}</Link>
-        <button type="button" className="op-btn op-btn-sm" onClick={() => window.print()} disabled={!rows.length}>Print or save as PDF</button>
+        <div className="share-row">
+          {canShare && <button type="button" className="op-btn op-btn-sm share-btn" onClick={shareIt} disabled={!rows.length}>Share</button>}
+          <a className="op-btn op-btn-sm share-wa" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noreferrer" aria-disabled={!rows.length}>WhatsApp</a>
+          <button type="button" className="op-btn op-btn-sm op-btn-light" onClick={() => window.print()} disabled={!rows.length}>Save PDF</button>
+        </div>
       </div>
 
       <article className="doc vax-doc" aria-label={`Vaccination record for ${pet.name}`}>

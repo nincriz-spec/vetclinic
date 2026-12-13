@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import { Spinner as Loading } from './AccountLayout.jsx';
 import Icon from '../components/Icon.jsx';
-import PetAvatar, { petTone } from '../components/PetAvatar.jsx';
+import PetAvatar from '../components/PetAvatar.jsx';
+import PetIdCard from '../components/PetIdCard.jsx';
 import PetForm from '../components/PetForm.jsx';
 import { supabase } from '../lib/supabase.js';
 import { ageLabel, SPECIES_LABEL } from '../utils/booking.js';
@@ -22,9 +23,14 @@ export default function AccountPets() {
   const [pets, setPets] = useState(null);
   const [editing, setEditing] = useState(params.get('add') ? 'new' : null); // 'new' | pet
   const [notice, setNotice] = useState('');
+  const [owner, setOwner] = useState(null);
 
   const load = useCallback(async () => {
-    const { data } = await supabase.from('pets').select('*').eq('customer_id', customerId).eq('is_active', true).order('name');
+    const [{ data }, ow] = await Promise.all([
+      supabase.from('pets').select('*').eq('customer_id', customerId).eq('is_active', true).order('name'),
+      supabase.from('customers').select('full_name, phone').eq('id', customerId).maybeSingle(),
+    ]);
+    setOwner(ow.data);
     setPets(data ?? []);
     if (data && data.length === 0) setEditing('new');
   }, [customerId]);
@@ -77,18 +83,9 @@ export default function AccountPets() {
 
       {selected && !editing && (
         <>
-          <section className="pet-hero" style={{ '--pet-tone': petTone(selected.name) }}>
-            <div className="pet-hero-art"><PetAvatar pet={selected} size={150} /></div>
-            <button type="button" className="pet-hero-edit" onClick={() => setEditing(selected)}><Icon name="edit" size={15} />Edit</button>
-            <div className="pet-hero-body">
-              <h2>{selected.name}</h2>
-              <p>{[selected.breed, SPECIES_LABEL[selected.species]].filter(Boolean).join(' · ')}</p>
-              <div className="pet-chips">
-                {petChips(selected).map((c) => <span key={c.text} className="pet-chip">{c.icon}{c.text}</span>)}
-              </div>
-              {selected.allergies && <p className="op-alert">Allergies: {selected.allergies}</p>}
-            </div>
-          </section>
+          <PetIdCard key={selected.id} pet={selected} owner={owner}
+            action={<button type="button" className="pid-edit" onClick={() => setEditing(selected)}><Icon name="edit" size={15} />Edit details</button>} />
+          {selected.allergies && <p className="op-alert">Allergies: {selected.allergies}</p>}
 
           <nav className="pet-menu" aria-label={`${selected.name}’s records`}>
             {menu.map((m) => (
