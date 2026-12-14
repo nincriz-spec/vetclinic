@@ -1,3 +1,4 @@
+import DayInfo from './DayInfo.jsx';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { clinic, site } from '../content/clinic.js';
@@ -197,7 +198,7 @@ export default function AppointmentForm() {
           <select id="ap-reason" value={form.reason} onChange={set('reason')}>{reasons.map((r) => <option key={r}>{r}</option>)}</select>
         </label>
         <div className="grid-2">
-          <label className="field"><span>Preferred date</span><input {...field('date')} type="date" min={tomorrow} max={lastDay} value={form.date} onChange={set('date')} />{err('date')}</label>
+          <label className="field"><span>Preferred date</span><input {...field('date')} type="date" min={tomorrow} max={lastDay} value={form.date} onChange={set('date')} />{err('date')}<DayInfo date={form.date} /></label>
           <label className="field"><span>Preferred time</span>
             <select {...field('time')} value={form.time} onChange={set('time')} disabled={!form.date || closedThatDay}>
               <option value="">{!form.date ? 'Choose a date first' : closedThatDay ? 'Closed that day' : 'Choose a time'}</option>

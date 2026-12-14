@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import LoginBird from '../components/LoginBird.jsx';
 import WelcomeParty from '../components/WelcomeParty.jsx';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
@@ -22,6 +22,10 @@ export default function Login() {
   const navigate = useNavigate();
   const { live, user, signIn, signUp, sendPasswordReset } = useAuth();
   const [mode, setMode] = useState(location.pathname === '/register' ? 'register' : 'login');
+  const refCode = new URLSearchParams(location.search).get('ref');
+  useEffect(() => {
+    if (refCode && /^[A-Za-z0-9]{6}$/.test(refCode)) { try { localStorage.setItem('cn-ref', refCode.toUpperCase()); } catch { /* ignore */ } }
+  }, [refCode]);
   const [form, setForm] = useState({ name: '', phone: '', email: '', password: '', confirm: '', consent: false });
   const [errors, setErrors] = useState({});
   const [done, setDone] = useState('');

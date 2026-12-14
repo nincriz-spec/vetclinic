@@ -26,6 +26,8 @@ function lazyPage(load) {
 // The login and client-account pages load only when someone goes there,
 // so the public pages open faster on mobile data.
 const Login = lazyPage(() => import('./pages/Login.jsx'));
+const DoorQueue = lazyPage(() => import('./pages/DoorQueue.jsx'));
+const FoundPet = lazyPage(() => import('./pages/FoundPet.jsx'));
 const AccountLayout = lazyPage(() => import('./account/AccountLayout.jsx'));
 const AccountHome = lazyPage(() => import('./account/AccountHome.jsx'));
 const AccountPets = lazyPage(() => import('./account/AccountPets.jsx'));
@@ -33,6 +35,7 @@ const AccountPetDetail = lazyPage(() => import('./account/AccountPetDetail.jsx')
 const AccountVaccineRecord = lazyPage(() => import('./account/AccountVaccineRecord.jsx'));
 const AccountBook = lazyPage(() => import('./account/AccountBook.jsx'));
 const AccountAppointments = lazyPage(() => import('./account/AccountAppointments.jsx'));
+const AccountEstimates = lazyPage(() => import('./account/AccountEstimates.jsx'));
 const AccountPassword = lazyPage(() => import('./account/AccountPassword.jsx'));
 const AccountInvoices = lazyPage(() => import('./account/AccountInvoices.jsx').then((m) => ({ default: m.AccountInvoices })));
 const AccountInvoice = lazyPage(() => import('./account/AccountInvoices.jsx').then((m) => ({ default: m.AccountInvoice })));
@@ -51,6 +54,8 @@ export default function App() {
         <Route path="contact" element={<Contact />} />
         <Route path="privacy" element={<Privacy />} />
         {site.accounts && <>
+        <Route path="q" element={wait(<DoorQueue />)} />
+        <Route path="found/:code" element={wait(<FoundPet />)} />
         <Route path="login" element={wait(<Login />)} />
         <Route path="register" element={wait(<Login />)} />
         <Route path="account/password" element={wait(<AccountPassword />)} />
@@ -63,6 +68,7 @@ export default function App() {
           <Route path="book" element={wait(<AccountBook />)} />
           <Route path="appointments" element={wait(<AccountAppointments />)} />
           <Route path="invoices" element={wait(<AccountInvoices />)} />
+          <Route path="estimates" element={wait(<AccountEstimates />)} />
           <Route path="invoices/:invoiceId" element={wait(<AccountInvoice />)} />
           <Route path="invoices/:invoiceId/receipts/:receiptId" element={wait(<AccountInvoice />)} />
         </Route>

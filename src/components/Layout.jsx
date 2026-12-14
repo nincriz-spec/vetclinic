@@ -1,4 +1,5 @@
 import { useAuth } from '../account/AuthContext.jsx';
+import { LangSwitch, useLang } from '../utils/lang.js';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { clinic, site } from '../content/clinic.js';
@@ -44,13 +45,14 @@ export function PortalLink({ className = 'btn btn-outline', children = 'Client l
 /** Header link: "Log in", or "My account" once signed in. */
 function AccountLink() {
   const { user, signOut } = useAuth();
+  const [, t] = useLang();
   const navigate = useNavigate();
-  if (!user) return <Link className="btn btn-ghost login-link" to="/login"><Icon name="user" size={18} />Log in</Link>;
+  if (!user) return <Link className="btn btn-ghost login-link" to="/login"><Icon name="user" size={18} />{t('Log in')}</Link>;
   return (
     <>
-      <Link className="btn btn-ghost login-link" to="/account"><Icon name="user" size={18} />My account</Link>
+      <Link className="btn btn-ghost login-link" to="/account"><Icon name="user" size={18} />{t('My account')}</Link>
       <button type="button" className="btn btn-ghost logout-link"
-        onClick={async () => { await signOut(); navigate('/'); }}>Log out</button>
+        onClick={async () => { await signOut(); navigate('/'); }}>{t('Log out')}</button>
     </>
   );
 }
@@ -67,6 +69,7 @@ export function WhatsAppButton() {
 }
 
 export default function Layout() {
+  const [, t] = useLang();
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const status = openStatus();
@@ -95,12 +98,13 @@ export default function Layout() {
           </button>
           <nav id="main-nav" aria-label="Main" className={`nav${menuOpen ? ' open' : ''}`}>
             <div className="nav-links">
-              {NAV.map((n) => <NavLink key={n.to} to={n.to}>{n.label}</NavLink>)}
+              {NAV.map((n) => <NavLink key={n.to} to={n.to}>{t(n.label)}</NavLink>)}
             </div>
             <div className="nav-actions">
-                            {site.accounts && <AccountLink />}
+              <LangSwitch />
+              {site.accounts && <AccountLink />}
               <Link className="btn btn-primary btn-pill" to="/appointment">
-                Book appointment
+                {t('Book appointment')}
                 <span className="btn-badge" aria-hidden="true"><Icon name="calendar" size={16} /></span>
               </Link>
             </div>
@@ -133,7 +137,7 @@ export default function Layout() {
           <nav aria-label="Footer" className="footer-links">
             <div className="footer-head">Explore</div>
             <Link to="/services">Services</Link>
-            <Link to="/appointment">Book an appointment</Link>
+            <Link to="/appointment">{t('Book an appointment')}</Link>
             {site.accounts && <Link to="/login">Client login</Link>}
             <Link to="/privacy">Privacy policy</Link>
             {clinic.facebook && <a href={clinic.facebook}>Facebook</a>}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { LangSwitch, useLang } from '../utils/lang.js';
 import { Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import HamsterLoader from '../components/HamsterLoader.jsx';
@@ -21,6 +22,7 @@ export function Spinner({ label = 'Loading…' }) {
  * shows the account pages.
  */
 export default function AccountLayout() {
+  const [, t] = useLang();
   const location = useLocation();
   const { live, user, profile, loading, signOut } = useAuth();
   const [clinic, setClinic] = useState(undefined);
@@ -40,7 +42,15 @@ export default function AccountLayout() {
     if (data) { setCustomerId(data.id); return; }
     if (user.user_metadata?.consent_clinic === site.clinicSlug) {
       const { data: joined } = await supabase.rpc('join_clinic', { p_slug: site.clinicSlug });
-      if (joined) { setCustomerId(joined); return; }
+      if (joined) {
+        let ref = null;
+        try { ref = localStorage.getItem('cn-ref'); } catch { /* ignore */ }
+        if (ref) {
+          await supabase.rpc('claim_referral', { p_slug: site.clinicSlug, p_code: ref });
+          try { localStorage.removeItem('cn-ref'); } catch { /* ignore */ }
+        }
+        setCustomerId(joined); return;
+      }
     }
     setCustomerId(null);
   }, [user, clinic]);
@@ -85,14 +95,15 @@ export default function AccountLayout() {
             <span className="op-avatar" aria-hidden="true">{(profile?.full_name || user.email).slice(0, 1).toUpperCase()}</span>
             <div><strong>{profile?.full_name || user.email}</strong><small>Your {content.shortName} account</small></div>
           </div>
+          <LangSwitch className="lang-on-bar" />
         </div>
         {customerId && (
           <nav className="container op-tabs" aria-label="Your account">
-            <NavLink end to="/account" className={tab}><Icon name="home" size={18} />Home</NavLink>
-            <NavLink to="/account/pets" className={tab}><Icon name="paw" size={18} />My pets</NavLink>
-            <NavLink to="/account/book" className={tab}><Icon name="calendar" size={18} />Book</NavLink>
-            <NavLink to="/account/appointments" className={tab}><Icon name="clock" size={18} />Visits</NavLink>
-            <NavLink to="/account/invoices" className={tab}><Icon name="receipt" size={18} />Invoices</NavLink>
+            <NavLink end to="/account" className={tab}><Icon name="home" size={18} />{t('Home')}</NavLink>
+            <NavLink to="/account/pets" className={tab}><Icon name="paw" size={18} />{t('My pets')}</NavLink>
+            <NavLink to="/account/book" className={tab}><Icon name="calendar" size={18} />{t('Book')}</NavLink>
+            <NavLink to="/account/appointments" className={tab}><Icon name="clock" size={18} />{t('Visits')}</NavLink>
+            <NavLink to="/account/invoices" className={tab}><Icon name="receipt" size={18} />{t('Invoices')}</NavLink>
           </nav>
         )}
       </div>
@@ -118,11 +129,11 @@ export default function AccountLayout() {
 
       {customerId && (
         <nav className="op-bottom-nav no-print" aria-label="Your account">
-          <NavLink end to="/account" className={bottom}><Icon name="home" size={22} /><span>Home</span></NavLink>
-          <NavLink to="/account/pets" className={bottom}><Icon name="paw" size={22} /><span>My pets</span></NavLink>
-          <NavLink to="/account/book" className={({ isActive }) => `op-bottom-book${isActive ? ' active' : ''}`}><span className="op-bottom-plus"><Icon name="plus" size={24} /></span><span>Book</span></NavLink>
-          <NavLink to="/account/appointments" className={bottom}><Icon name="clock" size={22} /><span>Visits</span></NavLink>
-          <NavLink to="/account/invoices" className={bottom}><Icon name="receipt" size={22} /><span>Invoices</span></NavLink>
+          <NavLink end to="/account" className={bottom}><Icon name="home" size={22} /><span>{t('Home')}</span></NavLink>
+          <NavLink to="/account/pets" className={bottom}><Icon name="paw" size={22} /><span>{t('My pets')}</span></NavLink>
+          <NavLink to="/account/book" className={({ isActive }) => `op-bottom-book${isActive ? ' active' : ''}`}><span className="op-bottom-plus"><Icon name="plus" size={24} /></span><span>{t('Book')}</span></NavLink>
+          <NavLink to="/account/appointments" className={bottom}><Icon name="clock" size={22} /><span>{t('Visits')}</span></NavLink>
+          <NavLink to="/account/invoices" className={bottom}><Icon name="receipt" size={22} /><span>{t('Invoices')}</span></NavLink>
         </nav>
       )}
     </div>

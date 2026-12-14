@@ -7,6 +7,10 @@ import { Spinner as Loading } from './AccountLayout.jsx';
 import { SleepingPet, VaccineStamps, WeightChart } from '../components/Delights.jsx';
 import PetForm from '../components/PetForm.jsx';
 import PetIdCard from '../components/PetIdCard.jsx';
+import LostPetTag from '../components/LostPetTag.jsx';
+import LabValues from '../components/LabValues.jsx';
+import PetExtras from '../components/PetExtras.jsx';
+import GroomingGallery from '../components/GroomingGallery.jsx';
 import TodayMedicines from './TodayMedicines.jsx';
 import { supabase } from '../lib/supabase.js';
 import { ageLabel, APPT_STATUS, dateIn, dayLabel, SPECIES_LABEL, timeLabel, todayIn } from '../utils/booking.js';
@@ -105,6 +109,8 @@ export default function AccountPetDetail() {
       ) : (
         <PetIdCard pet={pet} owner={owner} />
       )}
+      <PetExtras petId={pet.id} petName={pet.name} />
+      <GroomingGallery petId={pet.id} petName={pet.name} />
       {pet.allergies && <p className="op-alert">Allergies: {pet.allergies}</p>}
 
       <div className="pet-tabs" role="tablist">
@@ -147,6 +153,8 @@ export default function AccountPetDetail() {
           </section>
 
           <WeightChart consults={consults} pet={pet} />
+
+          <LostPetTag pet={pet} ownerPhone={owner?.phone} onSaved={load} />
 
           <TodayMedicines meds={meds} doses={doses} today={today} slug={clinic.slug} showPet={false} onChange={load} />
 
@@ -205,6 +213,7 @@ export default function AccountPetDetail() {
                   <li key={l.id}>
                     <div><strong>{l.test_name}</strong> <small>{longDay(l.taken_on)}</small></div>
                     {l.result && <p>{l.result}</p>}
+                    {Array.isArray(l.lab_values) && l.lab_values.length > 0 && <LabValues values={l.lab_values} />}
                     {l.file_path && <button type="button" className="op-link" onClick={() => openFile(l.file_path)}>Open {l.file_name ?? 'attachment'}</button>}
                   </li>
                 ))}

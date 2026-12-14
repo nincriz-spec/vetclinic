@@ -1,3 +1,4 @@
+import DayInfo from '../components/DayInfo.jsx';
 import { useEffect, useState } from 'react';
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
@@ -121,7 +122,7 @@ export default function AccountBook() {
         </fieldset>
 
         <div className="field-row">
-          <label className="field"><span>Preferred date</span><input type="date" min={today} max={last} value={form.date} onChange={set('date')} /></label>
+          <label className="field"><span>Preferred date</span><input type="date" min={today} max={last} value={form.date} onChange={set('date')} /><DayInfo date={form.date} /></label>
           <label className="field"><span>Preferred time</span>
             <select value={form.time} onChange={set('time')}>
               <option value="">Choose a time</option>

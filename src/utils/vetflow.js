@@ -37,3 +37,45 @@ export async function sendBookingRequest(form) {
   } catch { /* not JSON */ }
   throw new Error(message);
 }
+
+/** Call a public (no sign-in) database function. */
+async function publicRpc(fn, args) {
+  const res = await fetch(`${site.supabaseUrl}/rest/v1/rpc/${fn}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      apikey: site.supabaseKey,
+      ...(site.supabaseKey.startsWith('eyJ') ? { Authorization: `Bearer ${site.supabaseKey}` } : {}),
+    },
+    body: JSON.stringify(args),
+  });
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(body?.message || 'Something went wrong. Please try again or see the front desk.');
+  return body;
+}
+
+/** Join today's walk-in queue from the door QR. Returns { token, number }. */
+export async function joinQueue({ ownerName, petName, phone, reason }) {
+  const rows = await publicRpc('queue_join_public', {
+    p_slug: site.clinicSlug, p_owner_name: ownerName, p_pet_name: petName || null, p_phone: phone || null, p_reason: reason || null,
+  });
+  return rows?.[0] ?? null;
+}
+
+/** Where a phone's queue ticket stands now. */
+export async function queueTicket(token) {
+  const rows = await publicRpc('queue_ticket', { p_token: token });
+  return rows?.[0] ?? null;
+}
+
+/** What a finder sees after scanning a lost-pet tag. */
+export async function foundPet(code) {
+  const rows = await publicRpc('found_pet', { p_code: code });
+  return rows?.[0] ?? null;
+}
+
+/** Which vets work which weekdays, and upcoming closed days. */
+export async function clinicCalendar() {
+  if (!site.clinicSlug || !site.supabaseUrl) return null;
+  try { return await publicRpc('public_clinic_calendar', { p_slug: site.clinicSlug }); } catch { return null; }
+}

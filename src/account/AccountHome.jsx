@@ -11,6 +11,9 @@ import { supabase } from '../lib/supabase.js';
 import { ageLabel, APPT_STATUS, dayLabel, hhmmLabel, SPECIES_LABEL, todayIn, whenLabel } from '../utils/booking.js';
 import { dueIn, greeting, peso } from '../utils/format.js';
 import { BirthdayBanner, GreetingPet } from '../components/Delights.jsx';
+import EstimateNudge from './EstimateNudge.jsx';
+import RateVisit from './RateVisit.jsx';
+import InviteFriend from './InviteFriend.jsx';
 
 export default function AccountHome() {
   const { clinic, customerId } = useOutletContext();
@@ -87,6 +90,8 @@ export default function AccountHome() {
       </header>
 
       <BirthdayBanner pets={data.pets} />
+      <EstimateNudge customerId={customerId} />
+      <RateVisit customerId={customerId} />
 
       <section className="home-banner">
         <div className="home-banner-text">
@@ -204,6 +209,7 @@ export default function AccountHome() {
           </ul>
         )}
       </section>
+      <InviteFriend />
     </div>
   );
 }
