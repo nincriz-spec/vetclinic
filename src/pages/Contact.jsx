@@ -1,5 +1,5 @@
 import ContactForm from '../components/ContactForm.jsx';
-import { HoursTable, MapEmbed, PageHeader, usePageTitle } from '../components/blocks.jsx';
+import { Faq, HoursTable, MapEmbed, PageHeader, usePageTitle } from '../components/blocks.jsx';
 import Icon from '../components/Icon.jsx';
 import { clinic } from '../content/clinic.js';
 
@@ -7,7 +7,7 @@ export default function Contact() {
   usePageTitle('Contact');
   return (
     <>
-      <PageHeader title="Contact and directions" eyebrow="Contact">Call, text or message us, or drop by during opening hours.</PageHeader>
+      <PageHeader title="Say hello," swash="we’re all ears." eyebrow="Contact">Call, text or message us, or drop by during opening hours.</PageHeader>
       <section className="section">
         <div className="container contact">
           <div className="contact-info">
@@ -22,6 +22,11 @@ export default function Contact() {
             <p className="muted small">{clinic.emergencyNote}</p>
           </div>
           <ContactForm />
+        </div>
+        <div className="container faq-wrap">
+          <p className="faq-eyebrow"><Icon name="paw" size={14} />Ask us anything</p>
+          <h2>Curious paws <span className="swash">ask the best questions.</span></h2>
+          <Faq />
         </div>
         <div className="container"><MapEmbed /></div>
       </section>

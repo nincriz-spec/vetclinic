@@ -46,13 +46,13 @@ export const clinic = {
   // Website only: where booking requests are sent. 'whatsapp' (uses the number below) or 'email'.
   bookingChannel: 'whatsapp',
   // The home headline: first line in ink, second line in gold.
-  headline: ['Calm, expert care', 'for every pet.'],
+  headline: ['Where tails wag', 'and purrs return.'],
   // Put the clinic's own photo in /public and name it here, e.g. '/hero.jpg'.
   // Leave empty to show the illustrated scene.
   heroImage: '',
   heroImageAlt: 'A veterinarian and a pet owner with their dog and cat at the clinic',
   intro:
-    'Consultations, vaccinations, surgery, dentistry, laboratory tests and grooming, by a team of three veterinarians. Request a visit online' + (websiteOnly ? ' and we’ll confirm your time.' : ' and follow your pet’s visits, vaccines and receipts in your own portal.'),
+    'Check-ups, vaccines, surgery, dentistry, lab tests and grooming by three caring vets in Caniogan City. Book online in a minute' + (websiteOnly ? ' and we’ll confirm your time.' : ' and keep your pet’s records on your phone.'),
   vetflowSlug: 'bayside-animal-clinic-test',
 
   address: {
@@ -128,6 +128,27 @@ export const clinic = {
     { name: 'Grooming', price: 650, text: 'Bath, trim, nails and ear cleaning.', bookable: true },
   ],
   priceNote: 'Starting prices. Your vet confirms the final cost before any treatment.',
+
+  // Questions owners ask (Contact page). Edit freely: one topic per button.
+  faqs: [
+    { topic: 'Visits', items: [
+      { q: 'Do I need to book ahead?', a: 'Walk-ins are welcome during opening hours. Booking online, or joining the line from your phone, means less waiting.' },
+      { q: 'How do I join the line from my phone?', a: 'Scan the QR code at the clinic entrance. You get a queue number on your phone, and it buzzes when it is almost your turn.' },
+      { q: 'Can I choose my veterinarian?', a: 'Yes. Pick a vet when you book; each vet’s clinic days are shown on the Veterinarians page.' },
+    ] },
+    { topic: 'Records', items: [
+      { q: 'Where can I see my pet’s vaccines and visits?', a: 'Create a free account on this website. Visit summaries, vaccines, lab results, invoices and receipts appear there after each visit.' },
+      { q: 'Will you remind me when a vaccine is due?', a: 'Yes. Reminders appear in your account, and on your phone if you turn on notifications.' },
+    ] },
+    { topic: 'Payments', items: [
+      { q: 'How can I pay?', a: 'Pay at the counter after your visit. Ask the front desk which payment methods are available.' },
+      { q: 'Can I see my receipts online?', a: 'Yes. Every invoice and receipt is saved in your account, ready to view or print.' },
+    ] },
+    { topic: 'Boarding and grooming', items: [
+      { q: 'What should I bring for boarding?', a: 'Your pet’s usual food, any medicines with written instructions, and a favourite blanket or toy. Vaccines should be up to date.' },
+      { q: 'Can I see how my pet looked after grooming?', a: 'Yes. Before and after photos appear on your pet’s page in your account.' },
+    ] },
+  ],
 
   vets: [
     { name: 'Dr. Wilson', initials: 'W', focus: 'General practice, vaccinations and senior pet care.', days: 'Mon, Wed, Fri, Sat' },

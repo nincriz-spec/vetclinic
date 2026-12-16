@@ -13,8 +13,8 @@ export default function Appointment() {
   if (user && site.accounts) return <Navigate to="/account/book" replace />;
   return (
     <>
-      <PageHeader title="Request an appointment" eyebrow="Book a visit">
-        Tell us about your pet and when you’d like to come. The front desk confirms your time, usually within the day.
+      <PageHeader title="Pick a time," swash="we’ll do the rest." eyebrow="Book a visit">
+        Tell us about your pet and when you’d like to come. We confirm your time, usually within the day.
       </PageHeader>
       <section className="section">
         <div className="container booking">

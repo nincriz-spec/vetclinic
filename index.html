@@ -22,6 +22,37 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      /* If the app cannot start (an old saved copy, or no internet), reload once, then offer a button instead of a blank screen. */
+      (function () {
+        var KEY = 'cn-boot-retry';
+        function retried() { try { return sessionStorage.getItem(KEY) === '1'; } catch (e) { return true; } }
+        function reloadFresh() {
+          try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+          var u = location.pathname + '?v=' + Date.now() + location.hash;
+          location.replace(u);
+        }
+        function showHelp() {
+          var r = document.getElementById('root');
+          if (!r || r.childElementCount) return;
+          r.innerHTML = '<div style="font-family:system-ui,sans-serif;max-width:420px;margin:30vh auto 0;padding:0 24px;text-align:center;color:#2b2420">' +
+            '<p style="font-size:20px;font-weight:700;margin:0 0 8px">The page did not load</p>' +
+            '<p style="margin:0 0 18px;color:#6b625b">Please check your internet connection, then tap Reload.</p>' +
+            '<button onclick="location.replace(location.pathname + \'?v=\' + Date.now())" style="font:inherit;font-weight:700;border:0;border-radius:99px;padding:12px 28px;background:#A2532E;color:#fff">Reload</button></div>';
+        }
+        window.addEventListener('error', function (e) {
+          var t = e && e.target;
+          if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK') && t.src !== undefined) {
+            if (!retried()) reloadFresh(); else showHelp();
+          }
+        }, true);
+        setTimeout(function () {
+          var r = document.getElementById('root');
+          if (r && !r.childElementCount) { if (!retried()) reloadFresh(); else showHelp(); }
+        }, 10000);
+        window.addEventListener('load', function () { setTimeout(function () { try { sessionStorage.removeItem(KEY); } catch (e) {} }, 15000); });
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import PetAvatar from '../components/PetAvatar.jsx';
 import { AppShowcase, CallToAction, MapEmbed, ServiceList, Steps, usePageTitle, VetCards, VisitCard } from '../components/blocks.jsx';
 import BookingBar from '../components/BookingBar.jsx';
 import HeroScene from '../components/HeroScene.jsx';
@@ -30,6 +31,8 @@ export default function Home() {
                 ? <img src={clinic.heroImage} alt={clinic.heroImageAlt} />
                 : <HeroScene />}
             </div>
+            <span className="hero-friend hero-friend-a" aria-hidden="true"><PetAvatar pet={{ species: 'rabbit', name: 'Bun' }} size={78} /></span>
+            <span className="hero-friend hero-friend-b" aria-hidden="true"><PetAvatar pet={{ species: 'bird', name: 'Kiwi' }} size={64} /></span>
             <span className={`sticker${status.open ? ' is-open' : ''}`}>
               <Icon name="paw" size={18} />
               <span>{status.label}</span>
@@ -91,7 +94,7 @@ export default function Home() {
       <section className="section">
         <div className="container">
           <div className="section-head">
-            <h2>Services and starting prices</h2>
+            <h2>Care for every <span className="swash">nose to tail.</span></h2>
             <Link to="/services" className="text-link">All services <Icon name="arrow" size={16} /></Link>
           </div>
           <ServiceList limit={6} />
@@ -102,7 +105,7 @@ export default function Home() {
       <section className="section alt">
         <div className="container">
           <div className="section-head">
-            <h2>Our veterinarians</h2>
+            <h2>Meet the vets who <span className="swash">spoil them.</span></h2>
             <Link to="/veterinarians" className="text-link">Meet the team <Icon name="arrow" size={16} /></Link>
           </div>
           <VetCards />
@@ -113,7 +116,7 @@ export default function Home() {
 
       <section className="section alt">
         <div className="container">
-          <h2 className="section-title center">How booking works</h2>
+          <h2 className="section-title center">Booking is <span className="swash">a walk in the park.</span></h2>
           <Steps />
         </div>
       </section>

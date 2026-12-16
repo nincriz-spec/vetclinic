@@ -68,7 +68,7 @@ export function useLang() {
 /** Small "EN | FIL" switch. */
 export function LangSwitch({ className = '' }) {
   const [l] = useLang();
-  return createElement('div', { className: 'lang-switch ' + className, role: 'group', 'aria-label': 'Language' },
+  return createElement('div', { className: `lang-switch ${className}`, role: 'group', 'aria-label': 'Language' },
     createElement('button', { type: 'button', 'aria-pressed': l === 'en', onClick: () => setLang('en') }, 'EN'),
     createElement('button', { type: 'button', 'aria-pressed': l === 'fil', onClick: () => setLang('fil') }, 'FIL'));
 }

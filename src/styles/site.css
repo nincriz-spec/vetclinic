@@ -1572,3 +1572,90 @@ a.care-row:hover { transform: translateY(-2px); border-color: var(--sand-2); }
 .lang-switch button { border: 0; background: none; font: inherit; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 99px; cursor: pointer; color: var(--muted); min-height: 30px; }
 .lang-switch button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); }
 .lang-switch button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* =====================================================================
+   Refresh: doodle grounds, page banners with peeking pets, vet rings,
+   FAQ, ginger contact card. Animations elsewhere are unchanged.
+   ===================================================================== */
+:root {
+  --doodle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23efd9c2' fill-opacity='.3'%3E%3Ccircle cx='16' cy='20' r='4'/%3E%3Ccircle cx='25' cy='14' r='4'/%3E%3Ccircle cx='34' cy='20' r='4'/%3E%3Cellipse cx='25' cy='30' rx='7' ry='5.5'/%3E%3Cg transform='rotate(-25 84 86)'%3E%3Crect x='72' y='83' width='24' height='6' rx='3'/%3E%3Ccircle cx='72' cy='82' r='4.5'/%3E%3Ccircle cx='72' cy='90' r='4.5'/%3E%3Ccircle cx='96' cy='82' r='4.5'/%3E%3Ccircle cx='96' cy='90' r='4.5'/%3E%3C/g%3E%3Ccircle cx='92' cy='26' r='2.5'/%3E%3Ccircle cx='30' cy='92' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Home hero: doodle ground, friends floating by the arch */
+.hero { background-color: var(--cream); background-image: var(--doodle); background-size: 120px 120px; }
+.hero::before { border-radius: 58% 42% 52% 48% / 52% 48% 52% 48%; background: var(--sand); }
+.hero-friend { position: absolute; z-index: 3; animation: friend-float 6s ease-in-out infinite; }
+@keyframes friend-float { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
+.hero-friend .pet-avatar { border: 4px solid #fff; box-shadow: 0 10px 24px rgba(45, 31, 24, .14); border-radius: 50% 50% 46% 54% / 56% 50% 50% 44%; }
+.hero-friend-a { right: -26px; top: 18%; }
+.hero-friend-b { right: 6%; top: -14px; animation-delay: -3s; }
+@media (max-width: 860px) { .hero-friend-a { right: -6px; } .hero-friend-b { display: none; } }
+
+/* Inner page banner */
+.page-banner { position: relative; overflow: hidden; text-align: center; background: var(--sand) var(--doodle); background-size: 120px 120px; padding: clamp(34px, 5vw, 56px) 0 0; }
+.page-banner .page-head-deco { position: absolute; inset: 0; pointer-events: none; }
+.pb-paw { position: absolute; left: 6%; top: 18%; color: #e3cbb1; transform: rotate(-20deg); }
+.pb-dot { position: absolute; border-radius: 50%; width: 9px; height: 9px; }
+.pb-dot-a { background: #e0624f; right: 12%; top: 22%; }
+.pb-dot-b { background: var(--gold); left: 9%; top: 72%; }
+.pb-dot-c { background: #5aa36f; right: 22%; top: 60%; border-radius: 2px; }
+.pb-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
+.bone-label { position: relative; display: inline-flex; align-items: center; height: 30px; padding: 0 22px; margin: 0 10px 12px; background: var(--forest); color: #fff; border-radius: 6px; font-size: 13px; font-weight: 700; }
+.bone-label::before, .bone-label::after { content: ''; position: absolute; top: -6px; width: 18px; height: 18px; border-radius: 50%; background: var(--forest); box-shadow: 0 24px 0 var(--forest); }
+.bone-label::before { left: -11px; }
+.bone-label::after { right: -11px; }
+.pb-crumbs { display: flex; gap: 8px; font-size: 14px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+.pb-crumbs a { color: var(--forest); text-decoration: none; }
+.page-banner h1 { font-size: clamp(36px, 5vw, 58px); margin-bottom: 10px; }
+.page-banner .lead { max-width: 640px; margin: 0 auto; }
+.pb-peek { position: relative; width: min(600px, 94%); height: 150px; margin: 18px auto 0; }
+.pb-arch { position: absolute; left: 0; right: 0; bottom: 0; height: 74px; background: var(--forest); border-radius: 64px 64px 0 0; }
+.pb-pets { position: absolute; left: 0; right: 0; bottom: -18px; display: flex; justify-content: center; align-items: flex-end; gap: 0; }
+.pb-pet { margin: 0 -6px; }
+.pb-pet { display: block; animation: pb-bob 4.5s ease-in-out infinite; }
+.pb-pet .pet-avatar { background: transparent !important; }
+@keyframes pb-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@media (max-width: 560px) { .pb-pet:first-child, .pb-pet:last-child { display: none; } .pb-paw, .pb-dot { display: none; } }
+
+/* Veterinarians: portraits in dotted rings */
+.vets { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 22px; }
+.vet { align-items: center; text-align: center; gap: 8px; padding: 30px 24px 24px; }
+.vet-ring { position: relative; padding: 8px; border: 2px dashed var(--gold); border-radius: 50%; margin-bottom: 8px; background: var(--paper); }
+.vet-ring .vet-avatar, .vet-ring .vet-photo { width: 120px; height: 120px; border-radius: 50%; }
+.vet-ring .vet-avatar { display: flex; flex-direction: column; gap: 2px; align-items: center; justify-content: center; background: var(--sand); color: var(--forest); }
+.vet-ring-paw { position: absolute; right: -20px; top: -14px; color: #e8d3bd; transform: rotate(18deg); }
+.vet h3 { margin: 4px 0 0; }
+.vet-role { color: var(--gold-ink); font-weight: 700; font-size: 13px; }
+.vet .vet-foot { width: 100%; justify-content: space-between; margin-top: auto; padding-top: 12px; border-top: 1px dashed var(--line); }
+
+/* FAQ */
+.faq-wrap { margin: 8px auto 56px; text-align: center; }
+.faq-eyebrow { display: inline-flex; gap: 6px; align-items: center; color: var(--gold-ink); font-weight: 700; margin: 0 0 4px; }
+.faq-wrap h2 { margin-bottom: 22px; }
+.faq { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 24px; text-align: left; }
+.faq-topics { display: flex; flex-direction: column; gap: 10px; }
+.faq-topics button { font: inherit; font-weight: 700; text-align: left; padding: 12px 18px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink-2); cursor: pointer; }
+.faq-topics button.on { border-color: var(--forest); color: var(--forest); background: #fff; }
+.faq-list { display: flex; flex-direction: column; gap: 10px; }
+.faq-item { border: 1.5px solid var(--line); border-radius: 26px; background: #fff; overflow: hidden; }
+.faq-item > button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 14px 20px; font: inherit; font-weight: 700; color: var(--ink); background: none; border: 0; text-align: left; cursor: pointer; }
+.faq-sign { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--forest); color: #fff; font-size: 18px; line-height: 1; }
+.faq-item.open { border-color: var(--forest); }
+.faq-item.open > button { background: var(--forest); color: #fff; }
+.faq-item.open .faq-sign { background: #fff; color: var(--forest); }
+.faq-item p { margin: 0; padding: 14px 20px 18px; color: var(--ink-2); }
+.faq-topics button:focus-visible, .faq-item > button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (max-width: 760px) { .faq { grid-template-columns: 1fr; } .faq-topics { flex-direction: row; flex-wrap: wrap; } }
+
+/* Contact: the form sits on a ginger card */
+.contact .form-card:not(.done) { background: var(--rust); border-color: var(--rust); color: #fff; }
+.contact .form-card:not(.done) h2 { color: #fff; text-align: center; }
+.contact .form-card:not(.done) .field > span, .contact .form-card:not(.done) .check span { color: #fbe9dc; }
+.contact .form-card:not(.done) .check a { color: #fff; }
+.contact .form-card:not(.done) input:not([type=checkbox]), .contact .form-card:not(.done) textarea { background: #fff; border-color: #fff; border-radius: 18px; }
+.contact .form-card:not(.done) .field-err { color: #ffd4c4; }
+.contact .form-card:not(.done) .form-foot { justify-content: center; }
+.contact .form-card:not(.done) .btn-primary { background: #fff; color: var(--rust); }
+
+@media (prefers-reduced-motion: reduce) { .pb-pet, .hero-friend { animation: none; } }
+.page-banner .swash, .section-head .swash, .section-title .swash, .faq-wrap .swash { white-space: normal; }
