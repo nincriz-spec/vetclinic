@@ -1659,3 +1659,27 @@ a.care-row:hover { transform: translateY(-2px); border-color: var(--sand-2); }
 
 @media (prefers-reduced-motion: reduce) { .pb-pet, .hero-friend { animation: none; } }
 .page-banner .swash, .section-head .swash, .section-title .swash, .faq-wrap .swash { white-space: normal; }
+
+/* Peeking cat: also peeks from the left and right edges of the screen */
+.hcat-left, .hcat-right { position: fixed; z-index: 40; }
+.hcat-left { left: 0; right: auto; transform-origin: 0 0; transform: rotate(-90deg); }
+.hcat-right { right: 0; left: auto; transform-origin: 100% 0; transform: rotate(90deg); }
+@media (max-width: 1020px) { .hcat.hcat-header { right: auto; } }
+
+/* Paws and bones behind every page, the client account included */
+body { background-color: var(--cream); background-image: var(--doodle); background-size: 120px 120px; }
+.section.alt { background-color: var(--sand); background-image: var(--doodle); background-size: 120px 120px; }
+.op { background: var(--doodle) 0 0 / 120px 120px, linear-gradient(180deg, var(--sand) 0, #fff 260px); }
+.op-bar { background: rgba(255, 252, 248, .92); }
+
+/* Never on printouts: invoices, receipts, certificates and records print clean */
+@media print {
+  body, .section.alt, .op, .hero, .page-banner { background: #fff !important; }
+  .hcat, .hero-friend, .pb-peek, .page-head-deco { display: none !important; }
+}
+
+/* Script words on ginger or dark bands: light cream so they stay readable */
+.cta .swash { color: #ffe6cc; }
+@supports (-webkit-background-clip: text) {
+  .cta .swash { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M2 10 C 50 2, 120 2, 198 8' stroke='%23FFE6CC' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"), linear-gradient(100deg, #fff6ec 0%, #f2c9a0 50%, #fff6ec 100%); color: transparent; }
+}

@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 /**
- * A ginger cat that peeks up over the bottom edge of the header every so often.
- * Its eyes follow the pointer, and it ducks back down if you get too close.
+ * A ginger cat that peeks out every so often: under the header at a different spot each time,
+ * or from the left or right edge of the screen. Its eyes follow the pointer, and it ducks
+ * back down if you get too close.
  * Hidden for people who turn animations off.
  */
 export default function HeaderCat() {
   const [up, setUp] = useState(false);
+  const [spot, setSpot] = useState({ kind: 'header', x: 70 });
   const [look, setLook] = useState({ x: 0, y: 0 });
   const [blink, setBlink] = useState(false);
   const ref = useRef(null);
@@ -15,7 +18,14 @@ export default function HeaderCat() {
   useEffect(() => {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
     let t;
+    const pick = (first) => {
+      if (first) return { kind: 'header', x: 70 };
+      const r = Math.random();
+      if (r < 0.5) return { kind: 'header', x: 12 + Math.round(Math.random() * 70) };
+      return { kind: r < 0.75 ? 'left' : 'right', y: 25 + Math.round(Math.random() * 45) };
+    };
     const cycle = (first) => {
+      setSpot(pick(first));
       t = setTimeout(() => {
         setUp(true);
         t = setTimeout(() => { setUp(false); cycle(false); }, 4200);
@@ -46,8 +56,9 @@ export default function HeaderCat() {
     return () => window.removeEventListener('pointermove', move);
   }, []);
 
-  return (
-    <div className={`hcat${up ? ' up' : ''}`} ref={ref} aria-hidden="true" onPointerEnter={() => setUp(false)}>
+  const cat = (
+    <div className={`hcat hcat-${spot.kind}${up ? ' up' : ''}`} ref={ref} aria-hidden="true" onPointerEnter={() => setUp(false)}
+      style={spot.kind === 'header' ? { left: `${spot.x}%`, right: 'auto' } : { top: `calc(${spot.y}vh + 92px)` }}>
       <svg viewBox="0 0 80 60">
         <g className="hcat-arms"><rect x="13" y="4" width="11" height="26" rx="5.5" fill="#D98A45" /><rect x="56" y="4" width="11" height="26" rx="5.5" fill="#D98A45" /></g>
         <g className="hcat-body" transform="translate(0 8)">
@@ -81,4 +92,6 @@ export default function HeaderCat() {
       </svg>
     </div>
   );
+  // The header blurs what is behind it, which traps fixed elements: side peeks render on the page itself.
+  return spot.kind === 'header' ? cat : createPortal(cat, document.body);
 }
