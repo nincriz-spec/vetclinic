@@ -13,6 +13,7 @@ import { dueIn, greeting, peso } from '../utils/format.js';
 import { BirthdayBanner, GreetingPet } from '../components/Delights.jsx';
 import EstimateNudge from './EstimateNudge.jsx';
 import RateVisit from './RateVisit.jsx';
+import AdmissionCard from './AdmissionCard.jsx';
 import InviteFriend from './InviteFriend.jsx';
 
 export default function AccountHome() {
@@ -90,6 +91,7 @@ export default function AccountHome() {
       </header>
 
       <BirthdayBanner pets={data.pets} />
+      <AdmissionCard />
       <EstimateNudge customerId={customerId} />
       <RateVisit customerId={customerId} />
 

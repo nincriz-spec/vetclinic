@@ -1789,3 +1789,67 @@ body { background-color: var(--cream); background-image: var(--doodle); backgrou
 .guide-more svg { transform: rotate(90deg); transition: transform .2s; }
 .guide.open .guide-more svg { transform: rotate(-90deg); }
 .section + .agecalc-wrap { padding-top: 0; }
+
+/* Admitted pet card in the owner's account */
+.admit-card { border: 2px solid #f0c9a8; background: linear-gradient(180deg, #fff7ef 0, #fff 120px); }
+.admit-head { display: flex; gap: 14px; align-items: center; }
+.admit-pet { flex: none; animation: friend-float 6s ease-in-out infinite; }
+.admit-kicker { margin: 0; font-size: 12.5px; font-weight: 800; color: var(--gold-ink); }
+.admit-head h2 { margin: 2px 0 2px; }
+.admit-meds { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 12px; }
+.admit-sub { margin: 0 0 8px; font-weight: 800; font-size: 13.5px; }
+.admit-med { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; padding: 6px 0; }
+.admit-med-name { font-weight: 700; }
+.admit-times { display: flex; flex-wrap: wrap; gap: 6px; }
+.admit-time { background: var(--sand); color: var(--ink-2); border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 700; }
+.admit-time.given { background: #e3f4e8; color: #1d6b3a; }
+.admit-note { margin: 10px 0 0; }
+@media (prefers-reduced-motion: reduce) { .admit-pet { animation: none; } }
+
+/* ===== Health record timeline ===== */
+.hr-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hr-head h2 { margin: 0; }
+.hr-print-btn { font: inherit; font-size: 13px; font-weight: 700; border: 1px solid var(--hr-line, #e5d9cc); background: #fff; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.hr-print-title { display: none; }
+.hr-empty { color: var(--hr-muted, #7a6c63); margin: 10px 0 0; }
+.hr-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 6px; }
+.hr-filters button { font: inherit; font-size: 13px; font-weight: 700; border: 1px solid var(--hr-line, #e5d9cc); background: #fff; color: var(--hr-ink, #4a3b33); border-radius: 999px; padding: 6px 12px; cursor: pointer; min-height: 34px; }
+.hr-filters button span { opacity: .6; margin-left: 2px; }
+.hr-filters button[aria-pressed="true"] { background: var(--hr-brand, #A2532E); border-color: var(--hr-brand, #A2532E); color: #fff; }
+.hr-filters button:focus-visible, .hr-print-btn:focus-visible { outline: 3px solid var(--hr-focus, #C9772F); outline-offset: 2px; }
+.hr-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.hr-day { position: relative; padding-left: 26px; }
+.hr-day::before { content: ''; position: absolute; left: 9px; top: 6px; bottom: -6px; width: 2px; background: var(--hr-line, #e5d9cc); }
+.hr-day:last-child::before { bottom: 12px; }
+.hr-date { position: relative; margin: 14px 0 6px; font-weight: 800; font-size: 14px; color: var(--hr-brand, #A2532E); }
+.hr-date::before { content: ''; position: absolute; left: -22px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--hr-brand, #A2532E); box-shadow: 0 0 0 3px #fff; }
+.hr-day ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.hr-item { display: flex; gap: 10px; align-items: flex-start; background: #fff; border: 1px solid var(--hr-line, #eee2d6); border-radius: 14px; padding: 10px 12px; }
+.hr-icon { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; background: #fbf1e7; font-size: 16px; }
+.hr-admitted .hr-icon, .hr-discharged .hr-icon { background: #fdeceb; }
+.hr-vaccine .hr-icon, .hr-deworming .hr-icon, .hr-flea_tick .hr-icon { background: #e7f3ea; }
+.hr-lab .hr-icon { background: #e8eefb; }
+.hr-body { min-width: 0; }
+.hr-title { margin: 0; font-weight: 700; color: var(--hr-ink-strong, #2b1f18); }
+.hr-time { display: inline-block; margin-right: 8px; font-size: 12.5px; font-weight: 800; color: var(--hr-muted, #7a6c63); }
+.hr-note { display: inline-block; margin-left: 8px; font-size: 11.5px; font-weight: 800; background: #fff1d6; color: #8a5a00; border-radius: 999px; padding: 2px 8px; }
+.hr-detail { margin: 2px 0 0; font-size: 14px; color: var(--hr-ink, #4a3b33); overflow-wrap: anywhere; }
+.hr-by { margin: 2px 0 0; font-size: 12.5px; font-weight: 700; color: var(--hr-muted, #7a6c63); }
+
+@media print {
+  body.printing-record * { visibility: hidden !important; }
+  body.printing-record .hr, body.printing-record .hr * { visibility: visible !important; }
+  body.printing-record .hr { position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; }
+  body.printing-record .hr-print-title { display: block; margin: 0 0 10px; font-weight: 700; }
+  body.printing-record .hr-print-btn, body.printing-record .hr-filters { display: none !important; }
+  .hr-item { break-inside: avoid; }
+}
+.hr { --hr-brand: var(--forest); --hr-line: var(--line); --hr-muted: var(--muted); --hr-ink: var(--ink-2); --hr-ink-strong: var(--ink); --hr-focus: var(--gold); }
+.hr-head h2 { font-family: var(--serif); }
+
+/* Record history in the owner's pet tabs */
+.op-done { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; color: #1d6b3a; font-weight: 600; }
+.op-done span { color: var(--muted); font-weight: 500; }
+.op-stay-meds { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-top: 10px; }
+.op-stay-meds-head { margin: 0 0 6px; font-weight: 800; }
+.op-stay-meds ul { margin: 0 0 4px; padding-left: 20px; }

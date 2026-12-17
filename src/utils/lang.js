@@ -8,6 +8,13 @@ import { createElement, useSyncExternalStore } from 'react';
 const FIL = {
   Services: 'Serbisyo',
   'Pet care': 'Pag-aalaga',
+  'Staying at the clinic': 'Naka-confine sa clinic',
+  'is in good hands': 'ay nasa mabuting kamay',
+  Admitted: 'Na-admit',
+  'Today’s medicines': 'Mga gamot ngayong araw',
+  '✓ means the dose was given. We’ll message you as soon as': '✓ ibig sabihin naibigay na ang gamot. Magme-message kami agad kapag si',
+  'is ready to go home.': 'ay puwede nang umuwi.',
+  Open: 'Buksan', page: 'page',
   Veterinarians: 'Mga Beterinaryo',
   About: 'Tungkol sa Amin',
   Contact: 'Makipag-ugnayan',

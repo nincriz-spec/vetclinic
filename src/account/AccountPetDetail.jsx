@@ -10,6 +10,8 @@ import PetIdCard from '../components/PetIdCard.jsx';
 import LostPetTag from '../components/LostPetTag.jsx';
 import LabValues from '../components/LabValues.jsx';
 import PetExtras from '../components/PetExtras.jsx';
+import AdmissionCard from './AdmissionCard.jsx';
+import HealthTimeline from './HealthTimeline.jsx';
 import GroomingGallery from '../components/GroomingGallery.jsx';
 import TodayMedicines from './TodayMedicines.jsx';
 import { supabase } from '../lib/supabase.js';
@@ -34,7 +36,7 @@ export default function AccountPetDetail() {
   const today = todayIn();
 
   const load = useCallback(async () => {
-    const [p, c, m, d, a, cs, vx, lb, ow] = await Promise.all([
+    const [p, c, m, d, a, cs, vx, lb, ow, hr] = await Promise.all([
       supabase.from('pets').select('*').eq('id', petId).eq('customer_id', customerId).maybeSingle(),
       supabase.from('pet_conditions').select('*').eq('pet_id', petId).order('status').order('created_at', { ascending: false }),
       supabase.from('pet_medications').select('*, prescriber:profiles(full_name)').eq('pet_id', petId).order('created_at', { ascending: false }),
@@ -45,14 +47,15 @@ export default function AccountPetDetail() {
       supabase.from('vaccinations').select('*').eq('pet_id', petId).order('given_on', { ascending: false }),
       supabase.from('lab_results').select('*').eq('pet_id', petId).order('taken_on', { ascending: false }),
       supabase.from('customers').select('full_name, phone').eq('id', customerId).maybeSingle(),
+      supabase.rpc('pet_health_record', { p_pet_id: petId }),
     ]);
     setData({ pet: p.data, conditions: c.data ?? [], meds: m.data ?? [], doses: d.data ?? [], visits: a.data ?? [],
-      consults: cs.data ?? [], vaccines: vx.data ?? [], labs: lb.data ?? [], owner: ow.data });
+      consults: cs.data ?? [], vaccines: vx.data ?? [], labs: lb.data ?? [], owner: ow.data, record: Array.isArray(hr.data) ? hr.data : [] });
   }, [petId, customerId, today]);
   useEffect(() => { load(); }, [load]);
 
   if (!data) return <Loading />;
-  const { pet, conditions, meds, doses, visits, consults, vaccines, labs, owner } = data;
+  const { pet, conditions, meds, doses, visits, consults, vaccines, labs, owner, record } = data;
   const dueSoon = vaccines.filter((v) => v.next_due && !vaccines.some((w) => w.vaccine === v.vaccine && w.given_on > v.given_on));
   if (!pet) return <div className="op-page"><h1 className="op-title">Pet not found</h1><Link to={`/account/pets`}>Back to my pets</Link></div>;
 
@@ -109,6 +112,7 @@ export default function AccountPetDetail() {
       ) : (
         <PetIdCard pet={pet} owner={owner} />
       )}
+      <AdmissionCard petId={pet.id} />
       <PetExtras petId={pet.id} petName={pet.name} />
       <GroomingGallery petId={pet.id} petName={pet.name} />
       {pet.allergies && <p className="op-alert">Allergies: {pet.allergies}</p>}
@@ -169,6 +173,9 @@ export default function AccountPetDetail() {
 
       {tab === 'health' && (
         <>
+          <section className="op-section">
+            <HealthTimeline petId={pet.id} petName={pet.name} title={`${pet.name}’s health record`} rows={record} />
+          </section>
           <section className="op-section">
             <h2>Visit summaries</h2>
             {consults.length === 0 ? <p className="op-muted">Notes from your vet appear here after each consultation.</p> : (
@@ -247,37 +254,84 @@ export default function AccountPetDetail() {
             {current.length === 0 ? <p className="op-muted">No current medicines.</p> : (
               <div className="op-med-list">{current.map((m) => <MedCard key={m.id} m={m} today={today} conditions={conditions} />)}</div>
             )}
-            {past.length > 0 && (
-              <details className="op-past">
-                <summary>Past medicines ({past.length})</summary>
-                <div className="op-med-list">{past.map((m) => <MedCard key={m.id} m={m} today={today} conditions={conditions} />)}</div>
-              </details>
+          </section>
+          <section className="op-section">
+            <h2>Medicine history</h2>
+            {past.length === 0 && !record.some((r) => r.kind === 'admitted') ? <p className="op-muted">Finished medicines and medicines given during hospital stays are kept here.</p> : (
+              <>
+                {past.length > 0 && <div className="op-med-list">{past.map((m) => <MedCard key={m.id} m={m} today={today} conditions={conditions} />)}</div>}
+                {record.filter((r) => r.kind === 'admitted' && r.detail).map((r) => (
+                  <div key={r.ref} className="op-stay-meds">
+                    <p className="op-stay-meds-head">🏥 Given during hospital stay · {dayLabel(r.day)}{r.note ? ` · ${r.note}` : ''}</p>
+                    <ul>{r.detail.split('; ').map((x) => <li key={x}>{x}</li>)}</ul>
+                    <p className="op-muted small">{r.title.replace(/^Admitted: /, 'Reason: ')}</p>
+                  </div>
+                ))}
+              </>
             )}
           </section>
         </>
       )}
 
-      {tab === 'visits' && (
-        <section className="op-section">
-          <h2>Visits</h2>
-          {visits.length === 0 ? <p className="op-muted">No visits yet.</p> : (
-            <ul className="op-appts">
-              {visits.map((a) => (
-                <li key={a.id} className="op-appt">
-                  <div className="op-appt-when">
-                    <strong>{dayLabel(a.start_at ? dateIn(a.start_at) : a.requested_date)}</strong>
-                    <span>{a.start_at ? timeLabel(a.start_at) : 'requested'}</span>
-                  </div>
-                  <div className="op-appt-main">
-                    <div>{a.appointment_types?.name ?? 'Visit'} <span className={`op-pill ${TONE[a.status]}`}>{APPT_STATUS[a.status]}</span></div>
-                    {a.vet?.full_name && <small>With {a.vet.full_name}</small>}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
+      {tab === 'visits' && (() => {
+        const now = Date.now();
+        const isUpcoming = (a) => ['requested', 'confirmed'].includes(a.status) && (!a.start_at || new Date(a.start_at).getTime() > now - 3 * 3600000);
+        const upcoming = visits.filter(isUpcoming).sort((x, y) => (x.start_at ?? x.requested_date ?? '').localeCompare(y.start_at ?? y.requested_date ?? ''));
+        const pastVisits = visits.filter((a) => !isUpcoming(a));
+        const stays = record.filter((r) => ['admitted', 'boarding', 'grooming'].includes(r.kind));
+        const doneOn = (day) => record.filter((r) => r.day === day && !['admitted', 'discharged', 'boarding', 'grooming'].includes(r.kind));
+        const row = (a, past) => {
+          const day = a.start_at ? dateIn(a.start_at) : a.requested_date;
+          const done = past ? doneOn(day) : [];
+          return (
+            <li key={a.id} className="op-appt">
+              <div className="op-appt-when">
+                <strong>{dayLabel(day)}</strong>
+                <span>{a.start_at ? timeLabel(a.start_at) : 'requested'}</span>
+              </div>
+              <div className="op-appt-main">
+                <div>{a.appointment_types?.name ?? 'Visit'} <span className={`op-pill ${TONE[a.status]}`}>{APPT_STATUS[a.status]}</span></div>
+                {a.vet?.full_name && <small>With {a.vet.full_name}</small>}
+                {done.length > 0 && (
+                  <ul className="op-done">{done.map((r) => <li key={`${r.kind}-${r.ref}`}>✓ {r.title}{r.by ? <span> · by {r.by}</span> : null}</li>)}</ul>
+                )}
+              </div>
+            </li>
+          );
+        };
+        return (
+          <>
+            <section className="op-section">
+              <h2>Upcoming visits</h2>
+              {upcoming.length === 0 ? <p className="op-muted">No upcoming visits. Book one anytime.</p> : <ul className="op-appts">{upcoming.map((a) => row(a, false))}</ul>}
+            </section>
+            <section className="op-section">
+              <h2>Visit history</h2>
+              {pastVisits.length === 0 ? <p className="op-muted">Past visits, and what was done at each one, are kept here.</p> : <ul className="op-appts">{pastVisits.map((a) => row(a, true))}</ul>}
+            </section>
+            {stays.length > 0 && (
+              <section className="op-section">
+                <h2>Stays at the clinic</h2>
+                <ul className="op-appts">
+                  {stays.map((r) => {
+                    const out = record.find((x) => x.kind === 'discharged' && x.ref === r.ref);
+                    return (
+                      <li key={`${r.kind}-${r.ref}`} className="op-appt">
+                        <div className="op-appt-when"><strong>{dayLabel(r.day)}</strong><span>{r.time ? timeLabel(`${r.day}T${r.time}:00+08:00`) : ''}</span></div>
+                        <div className="op-appt-main">
+                          <div>{r.title}{r.note && <span className="op-pill warn">{r.note}</span>}</div>
+                          {out && <small>Discharged {dayLabel(out.day)}{out.time ? ` · ${timeLabel(`${out.day}T${out.time}:00+08:00`)}` : ''}</small>}
+                          {r.detail && <small>{r.detail}</small>}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+          </>
+        );
+      })()}
 
       <Link to={`/account/book?pet=${pet.id}`} className="cta-wide cta-sticky">Book an appointment <Icon name="arrow" size={18} /></Link>
     </div>
