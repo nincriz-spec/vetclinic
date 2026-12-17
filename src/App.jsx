@@ -5,6 +5,7 @@ import Layout from './components/Layout.jsx';
 import About from './pages/About.jsx';
 import Appointment from './pages/Appointment.jsx';
 import Contact from './pages/Contact.jsx';
+import PetCare from './pages/PetCare.jsx';
 import Home from './pages/Home.jsx';
 import NotFound from './pages/NotFound.jsx';
 import Privacy from './pages/Privacy.jsx';
@@ -52,6 +53,7 @@ export default function App() {
         <Route path="about" element={<About />} />
         <Route path="appointment" element={<Appointment />} />
         <Route path="contact" element={<Contact />} />
+        <Route path="pet-care" element={<PetCare />} />
         <Route path="privacy" element={<Privacy />} />
         {site.accounts && <>
         <Route path="q" element={wait(<DoorQueue />)} />

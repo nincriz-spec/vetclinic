@@ -1,6 +1,19 @@
+import { currentSeason } from '../utils/season.js';
 // Illustrated clinic lounge with a golden retriever and a grey cat.
 // Used when no hero photo is set in content/clinic.js (heroImage).
+function SantaHat({ x1, x2, y, tipX, tipY }) {
+  return (
+    <g className="hs-hat">
+      <path d={`M${x1} ${y} C ${x1 + 8} ${y - 56}, ${tipX - 40} ${tipY - 6}, ${tipX} ${tipY} C ${tipX - 6} ${tipY + 26}, ${x2 - 6} ${y - 34}, ${x2} ${y} Z`} fill="#D33A35" />
+      <path d={`M${x1 + 20} ${y - 18} C ${x1 + 40} ${y - 44}, ${tipX - 50} ${tipY + 4}, ${tipX - 14} ${tipY + 4}`} stroke="#B32B27" strokeWidth="6" fill="none" strokeLinecap="round" opacity=".6" />
+      <rect x={x1 - 8} y={y - 10} width={x2 - x1 + 16} height="22" rx="11" fill="#FFF8F0" />
+      <circle cx={tipX} cy={tipY} r="13" fill="#FFF8F0" />
+    </g>
+  );
+}
+
 export default function HeroScene() {
+  const xmas = currentSeason() === 'christmas';
   return (
     <svg className="hero-scene" viewBox="0 0 960 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
@@ -64,6 +77,7 @@ export default function HeroScene() {
       <g className="hs-blink"><circle cx="682" cy="214" r="8" fill="#2B211C" /><circle cx="685" cy="211" r="2.6" fill="#fff" />
       <circle cx="740" cy="214" r="8" fill="#2B211C" /><circle cx="743" cy="211" r="2.6" fill="#fff" /></g>
       <path d="M668 196q14-8 26 0M728 196q14-8 26 0" stroke="#A86F33" strokeWidth="3" fill="none" strokeLinecap="round" />
+      {xmas && <SantaHat x1={644} x2={770} y={176} tipX={818} tipY={118} />}
       </g>
       <g transform="translate(-290 0)">
       {/* ginger tabby cat */}
@@ -84,6 +98,7 @@ export default function HeroScene() {
       <ellipse cx="864" cy="436" rx="7" ry="8" fill="#9DB45A" /><ellipse cx="864" cy="437" rx="2.4" ry="6" fill="#2B211C" /></g>
       <path d="M840 452l5 5 5-5z" fill="#D98C8C" />
       <path d="M818 458h-26M818 464h-24M872 458h26M872 464h24" stroke="#FFFFFF" strokeWidth="1.6" strokeLinecap="round" />
+      {xmas && <SantaHat x1={804} x2={884} y={404} tipX={916} tipY={360} />}
       </g>
     </svg>
   );

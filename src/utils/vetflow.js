@@ -79,3 +79,14 @@ export async function clinicCalendar() {
   if (!site.clinicSlug || !site.supabaseUrl) return null;
   try { return await publicRpc('public_clinic_calendar', { p_slug: site.clinicSlug }); } catch { return null; }
 }
+
+/** Today at the clinic: waiting count, typical minutes per patient, pet of the week. */
+export async function clinicLive() {
+  if (!site.clinicSlug || !site.supabaseUrl) return null;
+  try { return await publicRpc('public_clinic_live', { p_slug: site.clinicSlug }); } catch { return null; }
+}
+/** Average rating (after 5 ratings) and comments owners agreed to share. */
+export async function publicRatings() {
+  if (!site.clinicSlug || !site.supabaseUrl) return null;
+  try { return await publicRpc('public_ratings', { p_slug: site.clinicSlug }); } catch { return null; }
+}

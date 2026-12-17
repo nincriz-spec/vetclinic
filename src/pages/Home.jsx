@@ -1,4 +1,7 @@
 import { Link } from 'react-router-dom';
+import LiveStatus from '../components/LiveStatus.jsx';
+import HappyPets from '../components/HappyPets.jsx';
+import AgeCalculator from '../components/AgeCalculator.jsx';
 import PetAvatar from '../components/PetAvatar.jsx';
 import { AppShowcase, CallToAction, MapEmbed, ServiceList, Steps, usePageTitle, VetCards, VisitCard } from '../components/blocks.jsx';
 import BookingBar from '../components/BookingBar.jsx';
@@ -80,6 +83,8 @@ export default function Home() {
         </div>
       </section>
 
+      <LiveStatus />
+
       <section className="features" aria-label="Why choose us">
         <div className="container features-grid">
           {clinic.features.map((f) => (
@@ -111,6 +116,10 @@ export default function Home() {
           <VetCards />
         </div>
       </section>
+
+      <HappyPets />
+
+      <AgeCalculator />
 
       {site.accounts && <AppShowcase />}
 

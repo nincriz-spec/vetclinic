@@ -7,6 +7,7 @@ import { createElement, useSyncExternalStore } from 'react';
  */
 const FIL = {
   Services: 'Serbisyo',
+  'Pet care': 'Pag-aalaga',
   Veterinarians: 'Mga Beterinaryo',
   About: 'Tungkol sa Amin',
   Contact: 'Makipag-ugnayan',
@@ -38,6 +39,25 @@ const FIL = {
   'Join the line': 'Pumila',
   'Your number': 'Ang numero mo',
   'Book a visit': 'Mag-book ng bisita',
+  'Today at the clinic': 'Ngayon sa clinic',
+  'Closed today': 'Sarado ngayon',
+  'No line right now': 'Walang pila ngayon',
+  'pet waiting': 'alagang naghihintay',
+  'pets waiting': 'alagang naghihintay',
+  about: 'mga',
+  'Join the line from your phone': 'Pumila gamit ang phone mo',
+  'Happy pets,': 'Masayang alaga,',
+  'happy humans.': 'masayang amo.',
+  'Pet of the week': 'Alaga ng linggo',
+  from: 'mula sa',
+  'rated visits': 'na nirating na bisita',
+  'out of 5 stars': 'sa 5 bituin',
+  'How old is your pet': 'Ilang taon na ang alaga mo',
+  'in human years?': 'sa edad ng tao?',
+  Dog: 'Aso', Cat: 'Pusa', Small: 'Maliit', Medium: 'Katamtaman', Large: 'Malaki', Age: 'Edad',
+  months: 'buwan', year: 'taon', years: 'taon', 'human years': 'taon sa edad ng tao',
+  'A rough guide. Every pet ages a little differently.': 'Gabay lamang ito. Iba-iba ang pagtanda ng bawat alaga.',
+  'Show my comment on the clinic website, with my pet’s name': 'Ipakita ang komento ko sa website ng clinic, kasama ang pangalan ng alaga ko',
 };
 
 const KEY = 'cn-lang';

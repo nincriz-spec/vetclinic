@@ -8,11 +8,15 @@ import Icon from './Icon.jsx';
 import LiveAlerts from './LiveAlerts.jsx';
 import ScrollDog from './ScrollDog.jsx';
 import HeaderCat from './HeaderCat.jsx';
+import SeasonFx from './SeasonFx.jsx';
+import PawTrail from './PawTrail.jsx';
+import { currentSeason, SEASON_GREETING } from '../utils/season.js';
 import { useScrollEffects } from './motion.js';
 
 const NAV = [
   { to: '/services', label: 'Services' },
   { to: '/veterinarians', label: 'Veterinarians' },
+  { to: '/pet-care', label: 'Pet care' },
   { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
 ];
@@ -71,6 +75,7 @@ export function WhatsAppButton() {
 export default function Layout() {
   const [, t] = useLang();
   const [menuOpen, setMenuOpen] = useState(false);
+  const season = currentSeason();
   const location = useLocation();
   const status = openStatus();
 
@@ -86,7 +91,7 @@ export default function Layout() {
   return (
     <>
       <a href="#main" className="skip-link">Skip to content</a>
-      {clinic.announcement && <div className="demo-ribbon">{clinic.announcement}</div>}
+      {(season || clinic.announcement) && <div className={`demo-ribbon${season ? ` season-${season}` : ''}`}>{season ? SEASON_GREETING[season](clinic.name) : clinic.announcement}</div>}
 
       <header className="header">
         <div className="container header-inner">
@@ -113,6 +118,8 @@ export default function Layout() {
         <HeaderCat />
       </header>
 
+      <SeasonFx />
+      <PawTrail />
       <main id="main"><Outlet /></main>
       <ScrollWalker />
 
@@ -137,6 +144,7 @@ export default function Layout() {
           <nav aria-label="Footer" className="footer-links">
             <div className="footer-head">Explore</div>
             <Link to="/services">Services</Link>
+            <Link to="/pet-care">{t('Pet care')}</Link>
             <Link to="/appointment">{t('Book an appointment')}</Link>
             {site.accounts && <Link to="/login">Client login</Link>}
             <Link to="/privacy">Privacy policy</Link>

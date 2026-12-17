@@ -8,6 +8,7 @@ export default function RateVisit({ customerId }) {
   const [c, setC] = useState(null);
   const [stars, setStars] = useState(0);
   const [comment, setComment] = useState('');
+  const [share, setShare] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -25,7 +26,7 @@ export default function RateVisit({ customerId }) {
   if (!c) return null;
   async function send() {
     setError('');
-    const { error: err } = await supabase.rpc('rate_visit', { p_consultation_id: c.id, p_stars: stars, p_comment: comment });
+    const { error: err } = await supabase.rpc('rate_visit', { p_consultation_id: c.id, p_stars: stars, p_comment: comment, p_share: share && Boolean(comment.trim()) });
     if (err) setError(err.message); else setDone(true);
   }
   function skip() {
@@ -44,6 +45,12 @@ export default function RateVisit({ customerId }) {
       {stars > 0 && (
         <>
           <textarea rows={2} value={comment} maxLength={500} onChange={(e) => setComment(e.target.value)} placeholder={t('Anything you’d like to tell the clinic? (optional)')} aria-label="Comment" />
+          {comment.trim() && (
+            <label className="check rate-share">
+              <input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} />
+              <span>{t('Show my comment on the clinic website, with my pet’s name')}</span>
+            </label>
+          )}
           {error && <p className="form-error">{error}</p>}
           <div className="est-actions"><button type="button" className="op-btn" onClick={send}>{t('Send')}</button></div>
         </>

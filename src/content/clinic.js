@@ -129,6 +129,56 @@ export const clinic = {
   ],
   priceNote: 'Starting prices. Your vet confirms the final cost before any treatment.',
 
+  // Pet care page: short guides owners can read anytime. Edit freely.
+  careGuides: [
+    { icon: 'heart', title: 'The first year with a puppy or kitten',
+      summary: 'Vaccines, deworming and first check-ups set them up for life.',
+      points: [
+        'Vaccines are given as a series a few weeks apart, usually starting at 6 to 8 weeks old. Your vet sets the exact schedule.',
+        'Deworming starts early and is repeated, because young pets pick up worms easily.',
+        'Bring them in within the first week at home for a check-up, even if they look healthy.',
+        'Ask about spaying or neutering, and the right age for your pet.',
+      ] },
+    { icon: 'syringe', title: 'Anti-rabies: a must, every year',
+      summary: 'Required by law for dogs, and strongly advised for cats.',
+      points: [
+        'The Anti-Rabies Act of 2007 (Republic Act 9482) requires dog owners to have their dogs vaccinated against rabies.',
+        'Cats can carry rabies too, so vaccinate them as well.',
+        'Keep your pet’s vaccine card or certificate; it is in your account here after each visit.',
+        'If your pet bites someone, or is bitten by another animal, call us the same day.',
+      ] },
+    { icon: 'shield', title: 'Ticks, fleas and tick fever',
+      summary: 'Prevention is easier and cheaper than treatment.',
+      points: [
+        'Ticks can spread blood infections often called tick fever. Watch for tiredness, poor appetite, fever, pale gums or unusual bleeding.',
+        'Use a tick and flea preventive all year; ask us which one suits your pet’s age and weight.',
+        'Check ears, between toes and under the collar after walks.',
+      ] },
+    { icon: 'bolt', title: 'Hot days and heatstroke',
+      summary: 'Philippine summers are hard on pets, especially flat-faced breeds.',
+      points: [
+        'Warning signs: heavy panting, drooling, weakness, vomiting or collapse.',
+        'Move your pet to shade, wet the body with cool (not ice-cold) water, and call us right away.',
+        'Walk early in the morning or in the evening; test the pavement with your hand first.',
+        'Pugs, shih tzus, Persian cats and other flat-faced breeds overheat faster.',
+      ] },
+    { icon: 'flask', title: 'Foods that are dangerous',
+      summary: 'Some everyday foods can make pets very sick.',
+      points: [
+        'Chocolate, grapes and raisins, onions and garlic, alcohol, and anything with xylitol (sugar-free gum and candy).',
+        'Cooked bones can splinter; avoid them.',
+        'Lilies are very dangerous for cats, even the pollen.',
+        'If your pet ate something risky, call us right away and bring the packaging.',
+      ] },
+    { icon: 'tooth', title: 'Healthy teeth, healthy pet',
+      summary: 'Bad breath is often the first sign of dental disease.',
+      points: [
+        'Brush with a pet toothpaste; never use human toothpaste.',
+        'Have the teeth checked at every yearly visit.',
+        'Red gums, drooling or chewing on one side mean it is time for a visit.',
+      ] },
+  ],
+
   // Questions owners ask (Contact page). Edit freely: one topic per button.
   faqs: [
     { topic: 'Visits', items: [
